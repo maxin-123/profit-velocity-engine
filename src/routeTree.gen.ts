@@ -16,6 +16,9 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SignupRouteImport } from './routes/signup'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
+import { Route as AuthenticatedScenariosIndexRouteImport } from './routes/_authenticated/scenarios.index'
+import { Route as AuthenticatedScenariosIdRouteImport } from './routes/_authenticated/scenarios.$id'
+import { Route as AuthenticatedScenariosCompareRouteImport } from './routes/_authenticated/scenarios.compare'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -51,6 +54,24 @@ const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   path: '/dashboard',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedScenariosIndexRoute =
+  AuthenticatedScenariosIndexRouteImport.update({
+    id: '/scenarios/',
+    path: '/scenarios/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedScenariosIdRoute =
+  AuthenticatedScenariosIdRouteImport.update({
+    id: '/scenarios/$id',
+    path: '/scenarios/$id',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedScenariosCompareRoute =
+  AuthenticatedScenariosCompareRouteImport.update({
+    id: '/scenarios/compare',
+    path: '/scenarios/compare',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -59,6 +80,9 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/scenarios/$id': typeof AuthenticatedScenariosIdRoute
+  '/scenarios/compare': typeof AuthenticatedScenariosCompareRoute
+  '/scenarios/': typeof AuthenticatedScenariosIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -67,6 +91,9 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/scenarios/$id': typeof AuthenticatedScenariosIdRoute
+  '/scenarios/compare': typeof AuthenticatedScenariosCompareRoute
+  '/scenarios': typeof AuthenticatedScenariosIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -77,6 +104,9 @@ export interface FileRoutesById {
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
+  '/_authenticated/scenarios/$id': typeof AuthenticatedScenariosIdRoute
+  '/_authenticated/scenarios/compare': typeof AuthenticatedScenariosCompareRoute
+  '/_authenticated/scenarios/': typeof AuthenticatedScenariosIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -87,6 +117,9 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/signup'
     | '/dashboard'
+    | '/scenarios/$id'
+    | '/scenarios/compare'
+    | '/scenarios/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -95,6 +128,9 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/signup'
     | '/dashboard'
+    | '/scenarios/$id'
+    | '/scenarios/compare'
+    | '/scenarios'
   id:
     | '__root__'
     | '/'
@@ -104,6 +140,9 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/signup'
     | '/_authenticated/dashboard'
+    | '/_authenticated/scenarios/$id'
+    | '/_authenticated/scenarios/compare'
+    | '/_authenticated/scenarios/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -166,15 +205,42 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/scenarios/': {
+      id: '/_authenticated/scenarios/'
+      path: '/scenarios'
+      fullPath: '/scenarios/'
+      preLoaderRoute: typeof AuthenticatedScenariosIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/scenarios/$id': {
+      id: '/_authenticated/scenarios/$id'
+      path: '/scenarios/$id'
+      fullPath: '/scenarios/$id'
+      preLoaderRoute: typeof AuthenticatedScenariosIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/scenarios/compare': {
+      id: '/_authenticated/scenarios/compare'
+      path: '/scenarios/compare'
+      fullPath: '/scenarios/compare'
+      preLoaderRoute: typeof AuthenticatedScenariosCompareRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
+  AuthenticatedScenariosIdRoute: typeof AuthenticatedScenariosIdRoute
+  AuthenticatedScenariosCompareRoute: typeof AuthenticatedScenariosCompareRoute
+  AuthenticatedScenariosIndexRoute: typeof AuthenticatedScenariosIndexRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
+  AuthenticatedScenariosIdRoute: AuthenticatedScenariosIdRoute,
+  AuthenticatedScenariosCompareRoute: AuthenticatedScenariosCompareRoute,
+  AuthenticatedScenariosIndexRoute: AuthenticatedScenariosIndexRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =

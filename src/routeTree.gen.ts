@@ -18,7 +18,12 @@ import { Route as SignupRouteImport } from './routes/signup'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedDriversRouteImport } from './routes/_authenticated/drivers'
 import { Route as AuthenticatedFinancialsRouteImport } from './routes/_authenticated/financials'
+import { Route as AuthenticatedProductsRouteImport } from './routes/_authenticated/products'
 import { Route as AuthenticatedProfitVelocityRouteImport } from './routes/_authenticated/profit-velocity'
+import { Route as AuthenticatedReportsRouteImport } from './routes/_authenticated/reports'
+import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
+import { Route as AuthenticatedAdminAuditRouteImport } from './routes/_authenticated/admin.audit'
+import { Route as AuthenticatedAdminUsersRouteImport } from './routes/_authenticated/admin.users'
 import { Route as AuthenticatedScenariosIndexRouteImport } from './routes/_authenticated/scenarios.index'
 import { Route as AuthenticatedScenariosIdRouteImport } from './routes/_authenticated/scenarios.$id'
 import { Route as AuthenticatedScenariosCompareRouteImport } from './routes/_authenticated/scenarios.compare'
@@ -67,12 +72,37 @@ const AuthenticatedFinancialsRoute = AuthenticatedFinancialsRouteImport.update({
   path: '/financials',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedProductsRoute = AuthenticatedProductsRouteImport.update({
+  id: '/products',
+  path: '/products',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedProfitVelocityRoute =
   AuthenticatedProfitVelocityRouteImport.update({
     id: '/profit-velocity',
     path: '/profit-velocity',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedReportsRoute = AuthenticatedReportsRouteImport.update({
+  id: '/reports',
+  path: '/reports',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedSettingsRoute = AuthenticatedSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedAdminAuditRoute = AuthenticatedAdminAuditRouteImport.update({
+  id: '/admin/audit',
+  path: '/admin/audit',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedAdminUsersRoute = AuthenticatedAdminUsersRouteImport.update({
+  id: '/admin/users',
+  path: '/admin/users',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedScenariosIndexRoute =
   AuthenticatedScenariosIndexRouteImport.update({
     id: '/scenarios/',
@@ -101,7 +131,12 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/drivers': typeof AuthenticatedDriversRoute
   '/financials': typeof AuthenticatedFinancialsRoute
+  '/products': typeof AuthenticatedProductsRoute
   '/profit-velocity': typeof AuthenticatedProfitVelocityRoute
+  '/reports': typeof AuthenticatedReportsRoute
+  '/settings': typeof AuthenticatedSettingsRoute
+  '/admin/audit': typeof AuthenticatedAdminAuditRoute
+  '/admin/users': typeof AuthenticatedAdminUsersRoute
   '/scenarios/$id': typeof AuthenticatedScenariosIdRoute
   '/scenarios/compare': typeof AuthenticatedScenariosCompareRoute
   '/scenarios/': typeof AuthenticatedScenariosIndexRoute
@@ -115,7 +150,12 @@ export interface FileRoutesByTo {
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/drivers': typeof AuthenticatedDriversRoute
   '/financials': typeof AuthenticatedFinancialsRoute
+  '/products': typeof AuthenticatedProductsRoute
   '/profit-velocity': typeof AuthenticatedProfitVelocityRoute
+  '/reports': typeof AuthenticatedReportsRoute
+  '/settings': typeof AuthenticatedSettingsRoute
+  '/admin/audit': typeof AuthenticatedAdminAuditRoute
+  '/admin/users': typeof AuthenticatedAdminUsersRoute
   '/scenarios/$id': typeof AuthenticatedScenariosIdRoute
   '/scenarios/compare': typeof AuthenticatedScenariosCompareRoute
   '/scenarios': typeof AuthenticatedScenariosIndexRoute
@@ -131,7 +171,12 @@ export interface FileRoutesById {
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/drivers': typeof AuthenticatedDriversRoute
   '/_authenticated/financials': typeof AuthenticatedFinancialsRoute
+  '/_authenticated/products': typeof AuthenticatedProductsRoute
   '/_authenticated/profit-velocity': typeof AuthenticatedProfitVelocityRoute
+  '/_authenticated/reports': typeof AuthenticatedReportsRoute
+  '/_authenticated/settings': typeof AuthenticatedSettingsRoute
+  '/_authenticated/admin/audit': typeof AuthenticatedAdminAuditRoute
+  '/_authenticated/admin/users': typeof AuthenticatedAdminUsersRoute
   '/_authenticated/scenarios/$id': typeof AuthenticatedScenariosIdRoute
   '/_authenticated/scenarios/compare': typeof AuthenticatedScenariosCompareRoute
   '/_authenticated/scenarios/': typeof AuthenticatedScenariosIndexRoute
@@ -147,7 +192,12 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/drivers'
     | '/financials'
+    | '/products'
     | '/profit-velocity'
+    | '/reports'
+    | '/settings'
+    | '/admin/audit'
+    | '/admin/users'
     | '/scenarios/$id'
     | '/scenarios/compare'
     | '/scenarios/'
@@ -161,7 +211,12 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/drivers'
     | '/financials'
+    | '/products'
     | '/profit-velocity'
+    | '/reports'
+    | '/settings'
+    | '/admin/audit'
+    | '/admin/users'
     | '/scenarios/$id'
     | '/scenarios/compare'
     | '/scenarios'
@@ -176,7 +231,12 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard'
     | '/_authenticated/drivers'
     | '/_authenticated/financials'
+    | '/_authenticated/products'
     | '/_authenticated/profit-velocity'
+    | '/_authenticated/reports'
+    | '/_authenticated/settings'
+    | '/_authenticated/admin/audit'
+    | '/_authenticated/admin/users'
     | '/_authenticated/scenarios/$id'
     | '/_authenticated/scenarios/compare'
     | '/_authenticated/scenarios/'
@@ -256,11 +316,46 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedFinancialsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/products': {
+      id: '/_authenticated/products'
+      path: '/products'
+      fullPath: '/products'
+      preLoaderRoute: typeof AuthenticatedProductsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/profit-velocity': {
       id: '/_authenticated/profit-velocity'
       path: '/profit-velocity'
       fullPath: '/profit-velocity'
       preLoaderRoute: typeof AuthenticatedProfitVelocityRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/reports': {
+      id: '/_authenticated/reports'
+      path: '/reports'
+      fullPath: '/reports'
+      preLoaderRoute: typeof AuthenticatedReportsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/settings': {
+      id: '/_authenticated/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof AuthenticatedSettingsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/admin/audit': {
+      id: '/_authenticated/admin/audit'
+      path: '/admin/audit'
+      fullPath: '/admin/audit'
+      preLoaderRoute: typeof AuthenticatedAdminAuditRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/admin/users': {
+      id: '/_authenticated/admin/users'
+      path: '/admin/users'
+      fullPath: '/admin/users'
+      preLoaderRoute: typeof AuthenticatedAdminUsersRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/scenarios/': {
@@ -291,7 +386,12 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedDriversRoute: typeof AuthenticatedDriversRoute
   AuthenticatedFinancialsRoute: typeof AuthenticatedFinancialsRoute
+  AuthenticatedProductsRoute: typeof AuthenticatedProductsRoute
   AuthenticatedProfitVelocityRoute: typeof AuthenticatedProfitVelocityRoute
+  AuthenticatedReportsRoute: typeof AuthenticatedReportsRoute
+  AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
+  AuthenticatedAdminAuditRoute: typeof AuthenticatedAdminAuditRoute
+  AuthenticatedAdminUsersRoute: typeof AuthenticatedAdminUsersRoute
   AuthenticatedScenariosIdRoute: typeof AuthenticatedScenariosIdRoute
   AuthenticatedScenariosCompareRoute: typeof AuthenticatedScenariosCompareRoute
   AuthenticatedScenariosIndexRoute: typeof AuthenticatedScenariosIndexRoute
@@ -301,7 +401,12 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedDriversRoute: AuthenticatedDriversRoute,
   AuthenticatedFinancialsRoute: AuthenticatedFinancialsRoute,
+  AuthenticatedProductsRoute: AuthenticatedProductsRoute,
   AuthenticatedProfitVelocityRoute: AuthenticatedProfitVelocityRoute,
+  AuthenticatedReportsRoute: AuthenticatedReportsRoute,
+  AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
+  AuthenticatedAdminAuditRoute: AuthenticatedAdminAuditRoute,
+  AuthenticatedAdminUsersRoute: AuthenticatedAdminUsersRoute,
   AuthenticatedScenariosIdRoute: AuthenticatedScenariosIdRoute,
   AuthenticatedScenariosCompareRoute: AuthenticatedScenariosCompareRoute,
   AuthenticatedScenariosIndexRoute: AuthenticatedScenariosIndexRoute,

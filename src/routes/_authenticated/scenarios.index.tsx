@@ -15,7 +15,7 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 export const Route = createFileRoute("/_authenticated/scenarios/")({
-  validateSearch: (s: Record<string, unknown>) => ({ create: s.create === true || s.create === "true" ? true : undefined }),
+  validateSearch: (s: Record<string, unknown>): { create?: boolean } => (s.create === true || s.create === "true" ? { create: true } : {}),
   head: () => ({ meta: [{ title: "Scenarios — AndaFlow" }, { name: "description", content: "Create, duplicate, lock and compare planning scenarios." }] }),
   component: Scenarios,
 });

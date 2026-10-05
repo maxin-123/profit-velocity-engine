@@ -18,7 +18,7 @@ export const ensureDemoCompany = createServerFn({ method: "POST" }).handler(asyn
   const { data: company, error: cErr } = await supabaseAdmin
     .from("companies").insert({ name: "Northwind Manufacturing (Demo)", industry: "Industrial components" })
     .select("id").single();
-  if (cErr || !company) throw new Error("Could not create demo company");
+  if (cErr || !company) { console.error("demo company", cErr); throw new Error("Could not create demo company"); }
 
   let adminId = "";
   for (const u of DEMO_USERS) {

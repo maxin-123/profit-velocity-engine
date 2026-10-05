@@ -16,6 +16,8 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SignupRouteImport } from './routes/signup'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
+import { Route as AuthenticatedFinancialsRouteImport } from './routes/_authenticated/financials'
+import { Route as AuthenticatedProfitVelocityRouteImport } from './routes/_authenticated/profit-velocity'
 import { Route as AuthenticatedScenariosIndexRouteImport } from './routes/_authenticated/scenarios.index'
 import { Route as AuthenticatedScenariosIdRouteImport } from './routes/_authenticated/scenarios.$id'
 import { Route as AuthenticatedScenariosCompareRouteImport } from './routes/_authenticated/scenarios.compare'
@@ -54,6 +56,17 @@ const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   path: '/dashboard',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedFinancialsRoute = AuthenticatedFinancialsRouteImport.update({
+  id: '/financials',
+  path: '/financials',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedProfitVelocityRoute =
+  AuthenticatedProfitVelocityRouteImport.update({
+    id: '/profit-velocity',
+    path: '/profit-velocity',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedScenariosIndexRoute =
   AuthenticatedScenariosIndexRouteImport.update({
     id: '/scenarios/',
@@ -80,6 +93,8 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/financials': typeof AuthenticatedFinancialsRoute
+  '/profit-velocity': typeof AuthenticatedProfitVelocityRoute
   '/scenarios/$id': typeof AuthenticatedScenariosIdRoute
   '/scenarios/compare': typeof AuthenticatedScenariosCompareRoute
   '/scenarios/': typeof AuthenticatedScenariosIndexRoute
@@ -91,6 +106,8 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/financials': typeof AuthenticatedFinancialsRoute
+  '/profit-velocity': typeof AuthenticatedProfitVelocityRoute
   '/scenarios/$id': typeof AuthenticatedScenariosIdRoute
   '/scenarios/compare': typeof AuthenticatedScenariosCompareRoute
   '/scenarios': typeof AuthenticatedScenariosIndexRoute
@@ -104,6 +121,8 @@ export interface FileRoutesById {
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
+  '/_authenticated/financials': typeof AuthenticatedFinancialsRoute
+  '/_authenticated/profit-velocity': typeof AuthenticatedProfitVelocityRoute
   '/_authenticated/scenarios/$id': typeof AuthenticatedScenariosIdRoute
   '/_authenticated/scenarios/compare': typeof AuthenticatedScenariosCompareRoute
   '/_authenticated/scenarios/': typeof AuthenticatedScenariosIndexRoute
@@ -117,6 +136,8 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/signup'
     | '/dashboard'
+    | '/financials'
+    | '/profit-velocity'
     | '/scenarios/$id'
     | '/scenarios/compare'
     | '/scenarios/'
@@ -128,6 +149,8 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/signup'
     | '/dashboard'
+    | '/financials'
+    | '/profit-velocity'
     | '/scenarios/$id'
     | '/scenarios/compare'
     | '/scenarios'
@@ -140,6 +163,8 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/signup'
     | '/_authenticated/dashboard'
+    | '/_authenticated/financials'
+    | '/_authenticated/profit-velocity'
     | '/_authenticated/scenarios/$id'
     | '/_authenticated/scenarios/compare'
     | '/_authenticated/scenarios/'
@@ -205,6 +230,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/financials': {
+      id: '/_authenticated/financials'
+      path: '/financials'
+      fullPath: '/financials'
+      preLoaderRoute: typeof AuthenticatedFinancialsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/profit-velocity': {
+      id: '/_authenticated/profit-velocity'
+      path: '/profit-velocity'
+      fullPath: '/profit-velocity'
+      preLoaderRoute: typeof AuthenticatedProfitVelocityRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/scenarios/': {
       id: '/_authenticated/scenarios/'
       path: '/scenarios'
@@ -231,6 +270,8 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
+  AuthenticatedFinancialsRoute: typeof AuthenticatedFinancialsRoute
+  AuthenticatedProfitVelocityRoute: typeof AuthenticatedProfitVelocityRoute
   AuthenticatedScenariosIdRoute: typeof AuthenticatedScenariosIdRoute
   AuthenticatedScenariosCompareRoute: typeof AuthenticatedScenariosCompareRoute
   AuthenticatedScenariosIndexRoute: typeof AuthenticatedScenariosIndexRoute
@@ -238,6 +279,8 @@ interface AuthenticatedRouteRouteChildren {
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
+  AuthenticatedFinancialsRoute: AuthenticatedFinancialsRoute,
+  AuthenticatedProfitVelocityRoute: AuthenticatedProfitVelocityRoute,
   AuthenticatedScenariosIdRoute: AuthenticatedScenariosIdRoute,
   AuthenticatedScenariosCompareRoute: AuthenticatedScenariosCompareRoute,
   AuthenticatedScenariosIndexRoute: AuthenticatedScenariosIndexRoute,

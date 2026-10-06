@@ -136,7 +136,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             </DropdownMenu>
           </div>
         </header>
-        <main className="mx-auto w-full min-w-0 max-w-[1600px] flex-1 p-4 md:p-6">{children}</main>
+        <main className="mx-auto grid w-full min-w-0 grid-cols-[minmax(0,1fr)] content-start max-w-[1600px] flex-1 p-4 md:p-6">{children}</main>
       </SidebarInset>
     </SidebarProvider>
   );

@@ -44,7 +44,7 @@ function PV() {
   const [saveName, setSaveName] = useState("");
   const [saving, setSaving] = useState(false);
   const m = useModel(ws.scenarioId, adj);
-  const sel = selected || m.result?.products[0]?.id || "";
+  const sel = selected || m.result?.products.find((p) => p.rank === 1)?.id || "";
 
   const sensitivity = useMemo(() => {
     if (!m.input || !sel) return null;

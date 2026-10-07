@@ -27,6 +27,7 @@ const TABS = [
   { key: "mix", label: "Mix", cats: ["mix"], help: "Share of total volume per product. Must sum to 100%." },
   { key: "infl", label: "Inflation / FX", cats: ["inflation", "fx"], help: "Annual inflation % per material and FX rate per currency into company currency." },
   { key: "overhead", label: "Overhead", cats: ["overhead"], help: "Operating expense per period." },
+  { key: "wc", label: "Working capital", cats: ["working_capital"], help: "Days used for the balance sheet: AR = revenue × DSO/30, Inventory = materials × DIO/30, AP = materials × DPO/30." },
 ] as const;
 const VERSIONS = ["Actual", "Budget", "Forecast", "Simulation"] as const;
 
@@ -34,6 +35,7 @@ function validate(d: Driver, v: number): string | null {
   if (!Number.isFinite(v)) return "Enter a number";
   if (d.category === "price" || d.category === "material_cost") return v < -90 || v > 500 ? "Between −90% and 500%" : null;
   if (d.category === "fx") return v <= 0 || v > 1000 ? "Rate must be > 0" : null;
+  if (d.category === "working_capital") return v < 0 || v > 365 ? "Between 0 and 365 days" : null;
   if (d.category === "inflation") return v < -50 || v > 200 ? "Between −50% and 200%" : null;
   return v < 0 ? "No negatives" : null;
 }
@@ -63,6 +65,7 @@ function Drivers() {
   const entityName = (d: Driver) => {
     if (d.period) return periodLabel(d.period, ws.company.fiscal_year_start);
     if (d.category === "fx") return d.key;
+    if (d.category === "working_capital") return ({ dso: "DSO — days sales outstanding (receivables)", dio: "DIO — days inventory outstanding", dpo: "DPO — days payables outstanding" } as Record<string, string>)[d.key] ?? d.key;
     const p = products.data?.find((x) => x.id === d.entity_id);
     if (p) return `${p.sku} · ${p.name}`;
     const m = materials.data?.find((x) => x.id === d.entity_id);
@@ -128,7 +131,7 @@ function Drivers() {
         <div className={cn("mb-3 inline-flex rounded-md px-3 py-1.5 text-sm font-medium", mixBad ? "bg-negative-soft text-negative" : "bg-positive-soft text-positive")} role="status">
           Mix total: {num(mixSum, 2)}% {mixBad ? "— must equal 100%" : "✓"}
         </div>)}
-      {!rows.length ? <EmptyState title="No drivers in this category" /> : (
+      {!rows.length ? <EmptyState title="No drivers in this category" action={tab === "wc" && editable ? <Button size="sm" onClick={async () => { const { error } = await supabase.from("drivers").insert([["dso", 45], ["dio", 30], ["dpo", 35]].map(([key, value]) => ({ company_id: ws.company.id, scenario_id: ws.scenarioId, category: "working_capital", key: key as string, value: value as number, unit: "days" }))); if (error) toast.error(error.message); else qc.invalidateQueries(); }}>Add working-capital drivers</Button> : undefined} /> : (
         <GridTable>
           <thead><tr><Th>{tab === "volume" || tab === "overhead" ? "Period" : "Item"}</Th>{tab === "infl" && <Th>Type</Th>}<Th right>Value</Th><Th>Unit</Th><Th right>History</Th></tr></thead>
           <tbody>{rows.map((d) => (

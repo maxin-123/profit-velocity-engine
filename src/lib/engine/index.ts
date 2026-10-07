@@ -32,6 +32,7 @@ export interface EngineDrivers {
   mix: Record<string, number>; // productId -> % of total volume
   totalVolume: number[]; // 12 periods
   overhead: number[]; // 12 periods
+  wc?: { dso: number; dio: number; dpo: number }; // working-capital days
 }
 export interface PreviewAdjust {
   pricePct?: number;
@@ -99,6 +100,7 @@ export interface EngineResult {
   };
   overCapacity: boolean;
   mixSum: number;
+  wc: { dso: number; dio: number; dpo: number };
 }
 
 export const round2 = (n: number) => Math.round(n * 100) / 100;
@@ -216,6 +218,7 @@ export function computeScenario(input: EngineInput): EngineResult {
     },
     overCapacity: periods.some((p) => p.constraintHours > input.constraintCapacityHours + 1e-6),
     mixSum,
+    wc: { dso: d.wc?.dso ?? 45, dio: d.wc?.dio ?? 30, dpo: d.wc?.dpo ?? 35 },
   };
 }
 
@@ -295,9 +298,10 @@ export function buildStatements(r: EngineResult) {
     line("net", "Net income", net, { bold: true }),
   ];
 
-  const ar = P.map((p) => (p.revenue * A.dso) / 30);
-  const inv = P.map((p) => (p.materials * A.dio) / 30);
-  const ap = P.map((p) => (p.materials * A.dpo) / 30);
+  const W = r.wc ?? { dso: A.dso, dio: A.dio, dpo: A.dpo };
+  const ar = P.map((p) => (p.revenue * W.dso) / 30);
+  const inv = P.map((p) => (p.materials * W.dio) / 30);
+  const ap = P.map((p) => (p.materials * W.dpo) / 30);
   const nwc = ar.map((v, i) => v + inv[i] - ap[i]);
   const dNwc = nwc.map((v, i) => -(v - (i === 0 ? v : nwc[i - 1])));
   const addDa = da.map((v) => -v);

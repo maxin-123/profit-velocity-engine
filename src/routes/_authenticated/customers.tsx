@@ -15,7 +15,7 @@ import { money, num } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/customers")({
-  head: () => ({ meta: [{ title: "Customers & Sales — AndaFlow" }, { name: "description", content: "Upload invoices and see throughput by product and customer." }] }),
+  head: () => ({ meta: [{ title: "Customers & Sales — AndaFlow" }, { name: "description", content: "Upload invoices and see throughput and profit velocity by product and customer." }, { property: "og:title", content: "Customers & Sales — AndaFlow" }, { property: "og:description", content: "Explore invoice throughput, units per time and profit velocity by product and customer." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
   component: Customers,
 });
 
@@ -36,7 +36,7 @@ function Bubble({ data, xKey, xLabel, onPick, selected }: { data: (Agg & { name:
           <ZAxis type="number" dataKey="revenue" range={[80, 1600]} name="Revenue" />
           <Tooltip cursor={{ strokeDasharray: "3 3" }} content={({ payload }) => {
             const p = payload?.[0]?.payload as (Agg & { name: string }) | undefined;
-            return p ? <div className="rounded-md border bg-popover p-2 text-xs shadow"><b>{p.name}</b><div>Revenue {money(p.revenue)}</div><div>Throughput {money(p.throughput)}</div><div>{xLabel}: {xKey === "revenuePerTime" ? money(p[xKey]) : num(p[xKey], 2)}</div></div> : null;
+            return p ? <div className="rounded-md border bg-popover p-2 text-xs shadow"><b>{p.name}</b><div>Revenue {money(p.revenue)}</div><div>Throughput {money(p.throughput)}</div><div>Profit velocity: {p.profitVelocity == null ? "Unavailable" : `${money(p.profitVelocity)} / constraint hr`}</div><div>{xLabel}: {xKey === "revenuePerTime" ? money(p[xKey]) : num(p[xKey], 2)}</div></div> : null;
           }} />
           <Scatter data={data} onClick={(d) => onPick((d as unknown as { payload: Agg }).payload?.id ?? (d as unknown as Agg).id)} className="cursor-pointer">
             {data.map((d) => <Cell key={d.id} fill="var(--primary)" fillOpacity={selected === d.id ? 0.95 : 0.45} stroke="var(--primary)" strokeWidth={selected === d.id ? 3 : 1} />)}
@@ -69,8 +69,9 @@ function Customers() {
   }, [model.result, model.products]);
   const prodName = (id: string) => { const p = model.products.find((x) => x.id === id); return p ? `${p.sku} · ${p.name}` : "—"; };
   const custName = (id: string) => customers.data?.find((c) => c.id === id)?.name ?? "—";
-  const byProduct = useMemo(() => aggregateSales(lines, "productId", tvc, unit).map((a) => ({ ...a, name: prodName(a.id) })), [lines, tvc, unit, model.products]);
-  const byCustomer = useMemo(() => aggregateSales(lines, "customerId", tvc, unit).map((a) => ({ ...a, name: custName(a.id) })), [lines, tvc, unit, customers.data]);
+  const constraintMinutes = useMemo(() => Object.fromEntries((model.result?.products ?? []).map((p) => [p.id, p.constraintMinutes])), [model.result]);
+  const byProduct = useMemo(() => aggregateSales(lines, "productId", tvc, unit, constraintMinutes).map((a) => ({ ...a, name: prodName(a.id) })), [lines, tvc, unit, constraintMinutes, model.products]);
+  const byCustomer = useMemo(() => aggregateSales(lines, "customerId", tvc, unit, constraintMinutes).map((a) => ({ ...a, name: custName(a.id) })), [lines, tvc, unit, constraintMinutes, customers.data]);
 
   function pick(kind: "p" | "c", id: string) {
     if (kind === "p") setSelProduct(id); else setSelCustomer(id);
@@ -141,8 +142,8 @@ function Customers() {
         <Panel title={`Products — throughput vs units per ${per}`} hint="Bubble size = revenue. Click a bubble to see the product's details below.">
           <Bubble data={byProduct} xKey="unitsPerTime" xLabel={`Units per ${per}`} selected={selProduct} onPick={(id) => pick("p", id)} />
         </Panel>
-        <Panel title={`Customers — throughput vs avg revenue per ${per}`} hint="Bubble size = customer's total purchases. Click a bubble to see the customer below.">
-          <Bubble data={byCustomer} xKey="revenuePerTime" xLabel={`Avg revenue per ${per}`} selected={selCustomer} onPick={(id) => pick("c", id)} />
+        <Panel title={`Customers — throughput vs units per ${per}`} hint="Bubble size = customer's total purchases. Click a bubble to see the customer below.">
+          <Bubble data={byCustomer} xKey="unitsPerTime" xLabel={`Units per ${per}`} selected={selCustomer} onPick={(id) => pick("c", id)} />
         </Panel>
       </div>
 

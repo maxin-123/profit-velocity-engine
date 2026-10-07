@@ -18,4 +18,23 @@ describe("sales analytics", () => {
     expect(a.unitsPerTime).toBe(3);
     expect(a.revenuePerTime).toBe(300);
   });
+  it("customer units per time follows hour, day and month selections", () => {
+    expect(aggregateSales(lines, "customerId", {}, "hour")[0].unitsPerTime).toBe(0.125);
+    expect(aggregateSales(lines, "customerId", {}, "day")[0].unitsPerTime).toBe(3);
+    expect(aggregateSales(lines, "customerId", {}, "month")[0].unitsPerTime).toBe(30);
+  });
+  it("product profit velocity uses invoice throughput per constraint hour", () => {
+    expect(aggregateSales(lines, "productId", { p1: 60 }, "day", { p1: 15 })[0].profitVelocity).toBe(160);
+  });
+  it("customer profit velocity divides combined throughput by combined constraint hours", () => {
+    const mix = [...lines, { customerId: "c1", productId: "p2", date: "2026-01-10", quantity: 10, unitPrice: 200 }];
+    const a = aggregateSales(mix, "customerId", { p1: 60, p2: 100 }, "day", { p1: 15, p2: 30 })[0];
+    expect(a.constraintHours).toBe(12.5);
+    expect(a.profitVelocity).toBe(176);
+    expect(aggregateSales(mix, "customerId", { p1: 60, p2: 100 }, "hour", { p1: 15, p2: 30 })[0].profitVelocity).toBe(176);
+  });
+  it("does not report profit velocity when constraint times are unavailable or zero", () => {
+    expect(aggregateSales(lines, "customerId", {}, "day")[0].profitVelocity).toBeNull();
+    expect(aggregateSales(lines, "productId", {}, "day", { p1: 0 })[0].profitVelocity).toBeNull();
+  });
 });

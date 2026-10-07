@@ -8,3 +8,5 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+- Invoice bubble analytics use the shared pure sales aggregator to calculate profit velocity as invoice throughput divided by consumed constraint hours, so customer mixes are capacity-weighted rather than averaged product rates.

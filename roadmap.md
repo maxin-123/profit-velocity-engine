@@ -1,5 +1,7 @@
 # Roadmap — AndaFlow
 
+- [x] Customer chart: units per time; both charts: profit velocity in bubble information
+
 - [ ] Database: schema, RLS, roles, audit triggers, lock rules, seed function
 - [ ] Demo accounts (admin/analyst/viewer) bootstrap
 - [ ] Theme + app shell (sidebar, top bar, scenario selector, user menu)

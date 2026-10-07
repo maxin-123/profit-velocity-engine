@@ -36,7 +36,7 @@ function Bubble({ data, xKey, xLabel, onPick, selected }: { data: (Agg & { name:
           <ZAxis type="number" dataKey="revenue" range={[80, 1600]} name="Revenue" />
           <Tooltip cursor={{ strokeDasharray: "3 3" }} content={({ payload }) => {
             const p = payload?.[0]?.payload as (Agg & { name: string }) | undefined;
-            return p ? <div className="rounded-md border bg-popover p-2 text-xs shadow"><b>{p.name}</b><div>Revenue {money(p.revenue)}</div><div>Throughput {money(p.throughput)}</div><div>Profit velocity: {p.profitVelocity == null ? "Unavailable" : `${money(p.profitVelocity)} / constraint hr`}</div><div>{xLabel}: {xKey === "revenuePerTime" ? money(p[xKey]) : num(p[xKey], 2)}</div></div> : null;
+            return p ? <div className="rounded-md border bg-popover p-2 text-xs shadow"><b>{p.name}</b><div>Revenue {money(p.revenue)}</div><div>Total throughput: {money(p.throughput)}</div><div>Average throughput / unit: {p.averageThroughputPerUnit == null ? "Unavailable" : money(p.averageThroughputPerUnit)}</div><div>Average profit velocity: {p.profitVelocity == null ? "Unavailable" : `${money(p.profitVelocity)} / constraint hr`}</div><div className="text-muted-foreground">Invoice selling prices · scenario costs</div><div>{xLabel}: {xKey === "revenuePerTime" ? money(p[xKey]) : num(p[xKey], 2)}</div></div> : null;
           }} />
           <Scatter data={data} onClick={(d) => onPick((d as unknown as { payload: Agg }).payload?.id ?? (d as unknown as Agg).id)} className="cursor-pointer">
             {data.map((d) => <Cell key={d.id} fill="var(--primary)" fillOpacity={selected === d.id ? 0.95 : 0.45} stroke="var(--primary)" strokeWidth={selected === d.id ? 3 : 1} />)}
@@ -123,7 +123,6 @@ function Customers() {
   if (customers.error || invoices.error) return <ErrorBanner error={customers.error ?? invoices.error} />;
   if (customers.isLoading || invoices.isLoading || model.isLoading) return <LoadingBlock />;
   const per = { hour: "hour", day: "day", month: "month" }[unit];
-  const prodDetail = (id: string) => model.result?.products.find((p) => p.id === id);
 
   return (
     <div className="space-y-4">
@@ -148,12 +147,12 @@ function Customers() {
       </div>
 
       <Panel title="Product details" bodyClass="p-0">
-        <GridTable><thead><tr><Th>Product</Th><Th right>Units sold</Th><Th right>{`Units / ${per}`}</Th><Th right>Revenue</Th><Th right>Avg price</Th><Th right>TVC / unit</Th><Th right>Throughput</Th><Th right>PV ($/constraint hr)</Th><Th right>Customers</Th></tr></thead>
-          <tbody>{byProduct.sort((a, b) => b.revenue - a.revenue).map((a) => { const d = prodDetail(a.id); return (
+        <GridTable><thead><tr><Th>Product</Th><Th right>Units sold</Th><Th right>{`Units / ${per}`}</Th><Th right>Revenue</Th><Th right>Avg price</Th><Th right>TVC / unit</Th><Th right>Throughput</Th><Th right>Avg throughput / unit</Th><Th right>Avg PV ($/constraint hr)</Th><Th right>Customers</Th></tr></thead>
+          <tbody>{byProduct.sort((a, b) => b.revenue - a.revenue).map((a) => { return (
             <tr key={a.id} id={`p-${a.id}`} onClick={() => setSelProduct(a.id)} className={cn("cursor-pointer", selProduct === a.id && "bg-accent")}>
               <Td className="font-medium">{a.name}</Td><Td right className="num">{num(a.units, 0)}</Td><Td right className="num">{num(a.unitsPerTime, 2)}</Td>
               <Td right className="num">{money(a.revenue)}</Td><Td right className="num">{money(a.revenue / a.units)}</Td><Td right className="num">{money(tvc[a.id] ?? 0)}</Td>
-              <Td right className="num">{money(a.throughput)}</Td><Td right className="num">{d ? money(d.pv) : "—"}</Td>
+              <Td right className="num">{money(a.throughput)}</Td><Td right className="num">{a.averageThroughputPerUnit == null ? "—" : money(a.averageThroughputPerUnit)}</Td><Td right className="num">{a.profitVelocity == null ? "—" : money(a.profitVelocity)}</Td>
               <Td right className="num">{new Set(lines.filter((l) => l.productId === a.id).map((l) => l.customerId)).size}</Td>
             </tr>); })}</tbody></GridTable>
       </Panel>

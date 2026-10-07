@@ -1,5 +1,6 @@
 # Roadmap — AndaFlow
 
+- [x] Product bubbles and details: quantity-weighted average throughput per unit and average profit velocity
 - [x] Customer chart: units per time; both charts: profit velocity in bubble information
 
 - [ ] Database: schema, RLS, roles, audit triggers, lock rules, seed function

@@ -131,7 +131,7 @@ function Drivers() {
         <div className={cn("mb-3 inline-flex rounded-md px-3 py-1.5 text-sm font-medium", mixBad ? "bg-negative-soft text-negative" : "bg-positive-soft text-positive")} role="status">
           Mix total: {num(mixSum, 2)}% {mixBad ? "— must equal 100%" : "✓"}
         </div>)}
-      {!rows.length ? <EmptyState title="No drivers in this category" /> : (
+      {!rows.length ? <EmptyState title="No drivers in this category" action={tab === "wc" && editable ? <Button size="sm" onClick={async () => { const { error } = await supabase.from("drivers").insert([["dso", 45], ["dio", 30], ["dpo", 35]].map(([key, value]) => ({ company_id: ws.company.id, scenario_id: ws.scenarioId, category: "working_capital", key: key as string, value: value as number, unit: "days" }))); if (error) toast.error(error.message); else qc.invalidateQueries(); }}>Add working-capital drivers</Button> : undefined} /> : (
         <GridTable>
           <thead><tr><Th>{tab === "volume" || tab === "overhead" ? "Period" : "Item"}</Th>{tab === "infl" && <Th>Type</Th>}<Th right>Value</Th><Th>Unit</Th><Th right>History</Th></tr></thead>
           <tbody>{rows.map((d) => (

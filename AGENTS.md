@@ -9,4 +9,4 @@
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
 
-- Invoice bubble analytics use the shared pure sales aggregator to calculate profit velocity as invoice throughput divided by consumed constraint hours, so customer mixes are capacity-weighted rather than averaged product rates.
+- Invoice bubbles and sales detail tables share the pure sales aggregator: average throughput per unit is quantity-weighted invoice throughput per unit, and average profit velocity is throughput divided by consumed constraint hours; invoice prices and scenario costs distinguish sales averages from scenario unit economics.

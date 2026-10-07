@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { aggregateSales, spanUnits } from "./sales";
+import { profitVelocity } from "./engine";
 
 const lines = [
   { customerId: "c1", productId: "p1", date: "2026-01-01", quantity: 10, unitPrice: 100 },
@@ -25,6 +26,18 @@ describe("sales analytics", () => {
   });
   it("product profit velocity uses invoice throughput per constraint hour", () => {
     expect(aggregateSales(lines, "productId", { p1: 60 }, "day", { p1: 15 })[0].profitVelocity).toBe(160);
+  });
+  it("averages product throughput per unit by quantities sold at different invoice prices", () => {
+    const sales = [lines[0], { ...lines[1], unitPrice: 130 }];
+    const a = aggregateSales(sales, "productId", { p1: 60 }, "day", { p1: 15 })[0];
+    expect(a.averageThroughputPerUnit).toBe(60);
+    expect(a.profitVelocity).toBe(240);
+    expect(a.profitVelocity).toBe(profitVelocity(60, 15));
+  });
+  it("matches the Profit Velocity formula when invoice and scenario unit economics match", () => {
+    const a = aggregateSales(lines, "productId", { p1: 60 }, "day", { p1: 15 })[0];
+    expect(a.averageThroughputPerUnit).toBe(40);
+    expect(a.profitVelocity).toBe(profitVelocity(100 - 60, 15));
   });
   it("customer profit velocity divides combined throughput by combined constraint hours", () => {
     const mix = [...lines, { customerId: "c1", productId: "p2", date: "2026-01-10", quantity: 10, unitPrice: 200 }];

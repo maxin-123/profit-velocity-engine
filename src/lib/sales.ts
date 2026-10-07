@@ -12,7 +12,7 @@ export function spanUnits(lines: SaleLine[], unit: TimeUnit) {
   return Math.max(1, hours / HOURS_PER[unit]);
 }
 
-export interface Agg { id: string; units: number; revenue: number; throughput: number; orders: number; unitsPerTime: number; revenuePerTime: number; constraintHours: number; profitVelocity: number | null }
+export interface Agg { id: string; units: number; revenue: number; throughput: number; averageThroughputPerUnit: number | null; orders: number; unitsPerTime: number; revenuePerTime: number; constraintHours: number; profitVelocity: number | null }
 
 /** Aggregate by product or customer. tvcByProduct = totally variable cost per unit (materials + freight + commission). */
 export function aggregateSales(lines: SaleLine[], by: "productId" | "customerId", tvcByProduct: Record<string, number>, unit: TimeUnit, constraintMinutesByProduct: Record<string, number> = {}): Agg[] {
@@ -21,7 +21,7 @@ export function aggregateSales(lines: SaleLine[], by: "productId" | "customerId"
   const missingConstraint = new Set<string>();
   for (const l of lines) {
     const k = l[by];
-    const a = m.get(k) ?? { id: k, units: 0, revenue: 0, throughput: 0, orders: 0, unitsPerTime: 0, revenuePerTime: 0, constraintHours: 0, profitVelocity: null };
+    const a = m.get(k) ?? { id: k, units: 0, revenue: 0, throughput: 0, averageThroughputPerUnit: null, orders: 0, unitsPerTime: 0, revenuePerTime: 0, constraintHours: 0, profitVelocity: null };
     a.units += l.quantity;
     a.revenue += l.quantity * l.unitPrice;
     a.throughput += l.quantity * (l.unitPrice - (tvcByProduct[l.productId] ?? 0));
@@ -32,6 +32,7 @@ export function aggregateSales(lines: SaleLine[], by: "productId" | "customerId"
     m.set(k, a);
   }
   return [...m.values()].map((a) => ({ ...a, unitsPerTime: a.units / span, revenuePerTime: a.revenue / span,
+    averageThroughputPerUnit: a.units > 0 ? a.throughput / a.units : null,
     profitVelocity: !missingConstraint.has(a.id) && a.constraintHours > 0 ? a.throughput / a.constraintHours : null,
   }));
 }

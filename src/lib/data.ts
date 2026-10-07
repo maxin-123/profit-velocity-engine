@@ -48,6 +48,7 @@ export function driversToEngine(rows: Driver[]): EngineDrivers {
       case "fx": d.fx[r.key] = v; break;
       case "volume": if (r.period) d.totalVolume[r.period - 1] = v; break;
       case "overhead": if (r.period) d.overhead[r.period - 1] = v; break;
+      case "working_capital": d.wc = { dso: 45, dio: 30, dpo: 35, ...d.wc }; if (r.key === "dso" || r.key === "dio" || r.key === "dpo") d.wc[r.key] = v; break;
     }
   }
   return d;

@@ -22,6 +22,7 @@ const NAV = [
   { to: "/drivers", label: "Drivers & Assumptions", icon: SlidersHorizontal },
   { to: "/products", label: "Products & Materials", icon: Boxes },
   { to: "/customers", label: "Customers & Sales", icon: Contact },
+  { to: "/charts", label: "Charts", icon: BarChart3 },
   { to: "/reports", label: "Reports & Analytics", icon: BarChart3 },
 ] as const;
 const ADMIN = [

@@ -10,3 +10,4 @@
 <!-- LOVABLE:END -->
 
 - Invoice bubbles and sales detail tables share the pure sales aggregator: average throughput per unit is quantity-weighted invoice throughput per unit, and average profit velocity is throughput divided by consumed constraint hours; invoice prices and scenario costs distinguish sales averages from scenario unit economics.
+- Customers and Charts use a shared sales workspace with a separate chart renderer and pure bubble metrics, so invoice imports, filtering and linked detail values remain consistent across both views.

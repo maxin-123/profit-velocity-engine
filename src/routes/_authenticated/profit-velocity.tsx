@@ -19,7 +19,7 @@ import { money, money2, num, signedPct } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/profit-velocity")({
-  head: () => ({ meta: [{ title: "Profit Velocity — AndaFlow" }, { name: "description", content: "Rank products by throughput per constraint-hour and simulate drivers live." }] }),
+  head: () => ({ meta: [{ title: "Profit Velocity — AndaFlow" }, { name: "description", content: "Rank products by throughput per constraint-hour and simulate drivers live." }, { property: "og:title", content: "Profit Velocity — AndaFlow" }, { property: "og:description", content: "Rank products by throughput per constraint-hour and simulate drivers live." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
   component: PV,
 });
 

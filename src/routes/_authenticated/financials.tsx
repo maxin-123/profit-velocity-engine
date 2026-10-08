@@ -13,7 +13,7 @@ import { exportCSV, exportXLSX } from "@/lib/export";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/financials")({
-  head: () => ({ meta: [{ title: "Financial Statements — AndaFlow" }, { name: "description", content: "Driver-based P&L, cash flow and balance sheet." }] }),
+  head: () => ({ meta: [{ title: "Financial Statements — AndaFlow" }, { name: "description", content: "Driver-based P&L, cash flow and balance sheet." }, { property: "og:title", content: "Financial Statements — AndaFlow" }, { property: "og:description", content: "Driver-based P&L, cash flow and balance sheet." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
   component: Financials,
 });
 

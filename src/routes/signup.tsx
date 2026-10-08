@@ -16,8 +16,7 @@ export const Route = createFileRoute("/signup")({
       { title: "Create your company — AndaFlow" },
       { name: "description", content: "Start an AndaFlow workspace for your manufacturing finance team, or join with an invite." },
       { property: "og:title", content: "Create your company — AndaFlow" },
-      { property: "og:description", content: "Start an AndaFlow workspace for your manufacturing finance team, or join with an invite." },
-    ],
+      { property: "og:description", content: "Start an AndaFlow workspace for your manufacturing finance team, or join with an invite." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }],
   }),
   component: Signup,
 });

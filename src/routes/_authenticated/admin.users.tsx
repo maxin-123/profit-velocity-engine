@@ -15,7 +15,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { CAPABILITIES, permission, type Role } from "@/lib/permissions";
 
 export const Route = createFileRoute("/_authenticated/admin/users")({
-  head: () => ({ meta: [{ title: "User Management — AndaFlow" }, { name: "description", content: "Invite users, assign roles and manage access." }] }),
+  head: () => ({ meta: [{ title: "User Management — AndaFlow" }, { name: "description", content: "Invite users, assign roles and manage access." }, { property: "og:title", content: "User Management — AndaFlow" }, { property: "og:description", content: "Invite users, assign roles and manage access." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
   component: Users,
 });
 

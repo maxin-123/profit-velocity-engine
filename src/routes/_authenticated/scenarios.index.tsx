@@ -16,7 +16,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 
 export const Route = createFileRoute("/_authenticated/scenarios/")({
   validateSearch: (s: Record<string, unknown>): { create?: boolean } => (s.create === true || s.create === "true" ? { create: true } : {}),
-  head: () => ({ meta: [{ title: "Scenarios — AndaFlow" }, { name: "description", content: "Create, duplicate, lock and compare planning scenarios." }] }),
+  head: () => ({ meta: [{ title: "Scenarios — AndaFlow" }, { name: "description", content: "Create, duplicate, lock and compare planning scenarios." }, { property: "og:title", content: "Scenarios — AndaFlow" }, { property: "og:description", content: "Create, duplicate, lock and compare planning scenarios." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
   component: Scenarios,
 });
 

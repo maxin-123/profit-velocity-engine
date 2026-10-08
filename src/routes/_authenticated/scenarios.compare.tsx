@@ -12,7 +12,7 @@ import { variance, type EngineResult } from "@/lib/engine";
 import { exportCSV } from "@/lib/export";
 
 export const Route = createFileRoute("/_authenticated/scenarios/compare")({
-  head: () => ({ meta: [{ title: "Compare scenarios — AndaFlow" }, { name: "description", content: "Side-by-side scenario comparison with variance." }] }),
+  head: () => ({ meta: [{ title: "Compare scenarios — AndaFlow" }, { name: "description", content: "Side-by-side scenario comparison with variance." }, { property: "og:title", content: "Compare scenarios — AndaFlow" }, { property: "og:description", content: "Side-by-side scenario comparison with variance." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
   component: Compare,
 });
 

@@ -14,8 +14,7 @@ export const Route = createFileRoute("/reset-password")({
       { title: "Set a new password — AndaFlow" },
       { name: "description", content: "Choose a new password for your AndaFlow account." },
       { property: "og:title", content: "Set a new password — AndaFlow" },
-      { property: "og:description", content: "Choose a new password for your AndaFlow account." },
-    ],
+      { property: "og:description", content: "Choose a new password for your AndaFlow account." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }],
   }),
   component: Reset,
 });

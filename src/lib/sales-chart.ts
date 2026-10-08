@@ -10,5 +10,5 @@ export function bubbleMagnitude(sale: Agg, metric: BubbleSize): number | null {
 
 /** Stable entity ordering keeps colors aligned across charts, table sorts and time units. */
 export function entityColors(ids: string[]): Record<string, string> {
-  return Object.fromEntries([...new Set(ids)].sort().map((id, index) => [id, `var(--entity-chart-${index + 1}, var(--chart-1))`]));
+  return Object.fromEntries([...new Set(ids)].sort().map((id, index) => [id, `var(--entity-chart-${index + 1}, oklch(var(--entity-chart-lightness) var(--entity-chart-chroma) calc(${index} * var(--entity-chart-hue-step))))`]));
 }

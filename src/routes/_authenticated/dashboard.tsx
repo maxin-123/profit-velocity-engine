@@ -9,7 +9,7 @@ import { money, num, periodLabel } from "@/lib/format";
 import { variance } from "@/lib/engine";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
-  head: () => ({ meta: [{ title: "Dashboard — AndaFlow" }, { name: "description", content: "Scenario KPIs and trends." }] }),
+  head: () => ({ meta: [{ title: "Dashboard — AndaFlow" }, { name: "description", content: "Scenario KPIs and trends." }, { property: "og:title", content: "Dashboard — AndaFlow" }, { property: "og:description", content: "Scenario KPIs and trends." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
   component: Dashboard,
 });
 

@@ -13,7 +13,7 @@ import { variance } from "@/lib/engine";
 import { AuditDiff } from "@/components/audit-diff";
 
 export const Route = createFileRoute("/_authenticated/scenarios/$id")({
-  head: () => ({ meta: [{ title: "Scenario — AndaFlow" }, { name: "description", content: "Scenario detail and audit trail." }] }),
+  head: () => ({ meta: [{ title: "Scenario — AndaFlow" }, { name: "description", content: "Scenario detail and audit trail." }, { property: "og:title", content: "Scenario — AndaFlow" }, { property: "og:description", content: "Scenario detail and audit trail." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
   component: ScenarioDetail,
 });
 

@@ -16,7 +16,7 @@ import { num, periodLabel } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/drivers")({
-  head: () => ({ meta: [{ title: "Drivers & Assumptions — AndaFlow" }, { name: "description", content: "Edit price, cost, volume, mix, inflation/FX and overhead drivers." }] }),
+  head: () => ({ meta: [{ title: "Drivers & Assumptions — AndaFlow" }, { name: "description", content: "Edit price, cost, volume, mix, inflation/FX and overhead drivers." }, { property: "og:title", content: "Drivers & Assumptions — AndaFlow" }, { property: "og:description", content: "Edit price, cost, volume, mix, inflation/FX and overhead drivers." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
   component: Drivers,
 });
 

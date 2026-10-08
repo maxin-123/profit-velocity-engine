@@ -8,8 +8,7 @@ export const Route = createFileRoute("/")({
       { title: "AndaFlow — Profit Velocity Intelligence Platform" },
       { name: "description", content: "Choose the product mix that maximises profit per constraint-hour, and see every decision flow into P&L, cash and capital." },
       { property: "og:title", content: "AndaFlow — Profit Velocity Intelligence Platform" },
-      { property: "og:description", content: "Theory of Constraints product-mix optimisation and FP&A scenario planning for manufacturers." },
-    ],
+      { property: "og:description", content: "Theory of Constraints product-mix optimisation and FP&A scenario planning for manufacturers." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }],
   }),
   component: Index,
 });

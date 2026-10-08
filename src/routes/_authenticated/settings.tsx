@@ -12,7 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { MONTHS } from "@/lib/format";
 
 export const Route = createFileRoute("/_authenticated/settings")({
-  head: () => ({ meta: [{ title: "Settings — AndaFlow" }, { name: "description", content: "Company profile, currency, fiscal year and password." }] }),
+  head: () => ({ meta: [{ title: "Settings — AndaFlow" }, { name: "description", content: "Company profile, currency, fiscal year and password." }, { property: "og:title", content: "Settings — AndaFlow" }, { property: "og:description", content: "Company profile, currency, fiscal year and password." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
   component: Settings,
 });
 

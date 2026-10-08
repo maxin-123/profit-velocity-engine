@@ -15,7 +15,7 @@ import { exportCSV } from "@/lib/export";
 import type { Tables } from "@/lib/data";
 
 export const Route = createFileRoute("/_authenticated/admin/audit")({
-  head: () => ({ meta: [{ title: "Audit Log — AndaFlow" }, { name: "description", content: "Append-only record of every change." }] }),
+  head: () => ({ meta: [{ title: "Audit Log — AndaFlow" }, { name: "description", content: "Append-only record of every change." }, { property: "og:title", content: "Audit Log — AndaFlow" }, { property: "og:description", content: "Append-only record of every change." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
   component: Audit,
 });
 

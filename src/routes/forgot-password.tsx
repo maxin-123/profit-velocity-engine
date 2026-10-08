@@ -13,8 +13,7 @@ export const Route = createFileRoute("/forgot-password")({
       { title: "Reset your password — AndaFlow" },
       { name: "description", content: "Request a password reset link for your AndaFlow account." },
       { property: "og:title", content: "Reset your password — AndaFlow" },
-      { property: "og:description", content: "Request a password reset link for your AndaFlow account." },
-    ],
+      { property: "og:description", content: "Request a password reset link for your AndaFlow account." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }],
   }),
   component: Forgot,
 });

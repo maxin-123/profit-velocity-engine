@@ -10,7 +10,7 @@ import { money, periodLabel } from "@/lib/format";
 import type { EngineResult } from "@/lib/engine";
 
 export const Route = createFileRoute("/_authenticated/reports")({
-  head: () => ({ meta: [{ title: "Reports & Analytics — AndaFlow" }, { name: "description", content: "Profit bridge, variance, trends and CM by product." }] }),
+  head: () => ({ meta: [{ title: "Reports & Analytics — AndaFlow" }, { name: "description", content: "Profit bridge, variance, trends and CM by product." }, { property: "og:title", content: "Reports & Analytics — AndaFlow" }, { property: "og:description", content: "Profit bridge, variance, trends and CM by product." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
   component: Reports,
 });
 const tick = { fontSize: 11, fill: "var(--color-muted-foreground)" };

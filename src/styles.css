@@ -98,6 +98,8 @@
   --entity-chart-11: oklch(0.59 0.17 325);
   --entity-chart-12: oklch(0.56 0.1 175);
   --entity-chart-hue-step: 137.508;
+  --entity-chart-lightness: 0.58;
+  --entity-chart-chroma: 0.14;
   --sidebar: oklch(0.21 0.025 235);
   --sidebar-foreground: oklch(0.86 0.01 230);
   --sidebar-primary: oklch(0.72 0.1 190);

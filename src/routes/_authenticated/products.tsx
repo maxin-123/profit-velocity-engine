@@ -14,7 +14,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { exportCSV, parseCSV } from "@/lib/export";
 
 export const Route = createFileRoute("/_authenticated/products")({
-  head: () => ({ meta: [{ title: "Products & Materials — AndaFlow" }, { name: "description", content: "Manage products, materials, bills of materials and constraint times." }] }),
+  head: () => ({ meta: [{ title: "Products & Materials — AndaFlow" }, { name: "description", content: "Manage products, materials, bills of materials and constraint times." }, { property: "og:title", content: "Products & Materials — AndaFlow" }, { property: "og:description", content: "Manage products, materials, bills of materials and constraint times." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
   component: Products,
 });
 

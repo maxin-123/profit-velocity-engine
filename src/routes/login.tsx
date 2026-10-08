@@ -15,8 +15,7 @@ export const Route = createFileRoute("/login")({
       { title: "Sign in — AndaFlow" },
       { name: "description", content: "Sign in to AndaFlow to plan scenarios and optimise profit velocity." },
       { property: "og:title", content: "Sign in — AndaFlow" },
-      { property: "og:description", content: "Sign in to AndaFlow to plan scenarios and optimise profit velocity." },
-    ],
+      { property: "og:description", content: "Sign in to AndaFlow to plan scenarios and optimise profit velocity." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }],
   }),
   component: Login,
 });

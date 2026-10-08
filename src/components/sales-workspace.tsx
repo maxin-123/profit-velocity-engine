@@ -41,7 +41,8 @@ export function SalesWorkspace({ charts = false }: { charts?: boolean }) {
   const prodName = (id: string) => { const p = model.products.find((x) => x.id === id); return p ? `${p.sku} · ${p.name}` : "—"; };
   const custName = (id: string) => customers.data?.find((c) => c.id === id)?.name ?? "—";
   const constraintMinutes = useMemo(() => Object.fromEntries((model.result?.products ?? []).map((p) => [p.id, p.constraintMinutes])), [model.result]);
-  const byProduct = useMemo(() => aggregateSales(lines, "productId", tvc, unit, constraintMinutes).map((a) => ({ ...a, name: prodName(a.id) })), [lines, tvc, unit, constraintMinutes, model.products]);
+  const materialCost = useMemo(() => Object.fromEntries((model.result?.products ?? []).map((p) => [p.id, p.materialCost])), [model.result]);
+  const byProduct = useMemo(() => aggregateSales(lines, "productId", tvc, unit, constraintMinutes, materialCost).map((a) => ({ ...a, name: prodName(a.id) })), [lines, tvc, unit, constraintMinutes, materialCost, model.products]);
   const byCustomer = useMemo(() => aggregateSales(lines, "customerId", tvc, unit, constraintMinutes).map((a) => ({ ...a, name: custName(a.id) })), [lines, tvc, unit, constraintMinutes, customers.data]);
 
   function pick(kind: "p" | "c", id: string) {
@@ -116,8 +117,10 @@ export function SalesWorkspace({ charts = false }: { charts?: boolean }) {
         </section>
         <section className="min-w-0 space-y-3" aria-label="Product constraint time chart">
           <h2 className="text-sm font-semibold">Products — constraint time consumed</h2>
-          <p className="text-xs text-muted-foreground">Bubble size: constraint time per unit × units sold</p>
-          <SalesBubble data={byProduct} sizeKey="constraintHours" unit={unit} selected={selProduct} onPick={(id) => pick("p", id)} />
+          <p className="text-xs text-muted-foreground">X: T/unit = price − material cost · Y: constraint time per unit · Bubble size: constraint time per unit × units sold</p>
+          <SalesBubble data={byProduct} sizeKey="constraintHours" unit={unit} selected={selProduct} onPick={(id) => pick("p", id)}
+            xAxis={{ key: "averageUnitThroughputMaterial", label: "Throughput / unit (price − material)", money: true }}
+            yAxis={{ key: "constraintHoursPerUnit", label: "Constraint time / unit (hr)" }} />
         </section>
         <section className="min-w-0 space-y-3 xl:col-span-2" aria-label="Customer purchases chart">
           <h2 className="text-sm font-semibold">Customers — total purchases</h2>

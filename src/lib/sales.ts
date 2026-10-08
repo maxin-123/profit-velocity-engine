@@ -17,6 +17,7 @@ export interface Agg {
   orders: number; unitsPerTime: number; revenuePerTime: number; constraintHours: number; profitVelocity: number | null;
   averageUnitThroughputMaterial: number | null; // quantity-weighted (price − material cost) per unit
   constraintHoursPerUnit: number | null; // constraint time per unit on the bottleneck
+  unitMaterialMargin: number; // running Σ qty × (price − material cost)
 }
 
 /**

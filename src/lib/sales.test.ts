@@ -50,4 +50,14 @@ describe("sales analytics", () => {
     expect(aggregateSales(lines, "customerId", {}, "day")[0].profitVelocity).toBeNull();
     expect(aggregateSales(lines, "productId", {}, "day", { p1: 0 })[0].profitVelocity).toBeNull();
   });
+  it("constraint chart axes: unit margin = price − material cost, quantity-weighted; CT/unit in hours", () => {
+    const sales = [lines[0], { ...lines[1], unitPrice: 130 }];
+    const a = aggregateSales(sales, "productId", { p1: 60 }, "day", { p1: 15 }, { p1: 40 })[0];
+    expect(a.averageUnitThroughputMaterial).toBe(80);
+    expect(a.constraintHoursPerUnit).toBe(0.25);
+  });
+  it("omits constraint-chart axes when material costs or constraint times are unavailable", () => {
+    expect(aggregateSales(lines, "productId", { p1: 60 }, "day", { p1: 15 })[0].averageUnitThroughputMaterial).toBeNull();
+    expect(aggregateSales(lines, "productId", { p1: 60 }, "day", {}, { p1: 40 })[0].constraintHoursPerUnit).toBeNull();
+  });
 });

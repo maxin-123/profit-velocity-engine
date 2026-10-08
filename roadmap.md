@@ -1,5 +1,6 @@
 # Roadmap — AndaFlow
 
+- [ ] Separate Charts tab: throughput and constraint-time product bubbles, customer bubbles, distinct entity colors, linked details
 - [x] Product bubbles and details: quantity-weighted average throughput per unit and average profit velocity
 - [x] Customer chart: units per time; both charts: profit velocity in bubble information
 

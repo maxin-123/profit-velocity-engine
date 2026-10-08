@@ -12,16 +12,33 @@ export function spanUnits(lines: SaleLine[], unit: TimeUnit) {
   return Math.max(1, hours / HOURS_PER[unit]);
 }
 
-export interface Agg { id: string; units: number; revenue: number; throughput: number; averageThroughputPerUnit: number | null; orders: number; unitsPerTime: number; revenuePerTime: number; constraintHours: number; profitVelocity: number | null }
+export interface Agg {
+  id: string; units: number; revenue: number; throughput: number; averageThroughputPerUnit: number | null;
+  orders: number; unitsPerTime: number; revenuePerTime: number; constraintHours: number; profitVelocity: number | null;
+  averageUnitThroughputMaterial: number | null; // quantity-weighted (price − material cost) per unit
+  constraintHoursPerUnit: number | null; // constraint time per unit on the bottleneck
+}
 
-/** Aggregate by product or customer. tvcByProduct = totally variable cost per unit (materials + freight + commission). */
-export function aggregateSales(lines: SaleLine[], by: "productId" | "customerId", tvcByProduct: Record<string, number>, unit: TimeUnit, constraintMinutesByProduct: Record<string, number> = {}): Agg[] {
+/**
+ * Aggregate by product or customer.
+ * tvcByProduct = totally variable cost per unit (materials + freight + commission).
+ * materialCostByProduct = material cost per unit only (for the constraint-chart throughput axis).
+ */
+export function aggregateSales(
+  lines: SaleLine[],
+  by: "productId" | "customerId",
+  tvcByProduct: Record<string, number>,
+  unit: TimeUnit,
+  constraintMinutesByProduct: Record<string, number> = {},
+  materialCostByProduct: Record<string, number> = {},
+): Agg[] {
   const span = spanUnits(lines, unit);
   const m = new Map<string, Agg>();
   const missingConstraint = new Set<string>();
+  const missingMaterial = new Set<string>();
   for (const l of lines) {
     const k = l[by];
-    const a = m.get(k) ?? { id: k, units: 0, revenue: 0, throughput: 0, averageThroughputPerUnit: null, orders: 0, unitsPerTime: 0, revenuePerTime: 0, constraintHours: 0, profitVelocity: null };
+    const a = m.get(k) ?? { id: k, units: 0, revenue: 0, throughput: 0, averageThroughputPerUnit: null, orders: 0, unitsPerTime: 0, revenuePerTime: 0, constraintHours: 0, profitVelocity: null, averageUnitThroughputMaterial: null, constraintHoursPerUnit: null, unitMaterialMargin: 0 };
     a.units += l.quantity;
     a.revenue += l.quantity * l.unitPrice;
     a.throughput += l.quantity * (l.unitPrice - (tvcByProduct[l.productId] ?? 0));
@@ -29,10 +46,15 @@ export function aggregateSales(lines: SaleLine[], by: "productId" | "customerId"
     const minutes = constraintMinutesByProduct[l.productId];
     if (minutes == null || !Number.isFinite(minutes) || minutes < 0) missingConstraint.add(k);
     else a.constraintHours += l.quantity * minutes / 60;
+    const mat = materialCostByProduct[l.productId];
+    if (mat == null || !Number.isFinite(mat)) missingMaterial.add(k);
+    else a.unitMaterialMargin += l.quantity * (l.unitPrice - mat);
     m.set(k, a);
   }
   return [...m.values()].map((a) => ({ ...a, unitsPerTime: a.units / span, revenuePerTime: a.revenue / span,
     averageThroughputPerUnit: a.units > 0 ? a.throughput / a.units : null,
     profitVelocity: !missingConstraint.has(a.id) && a.constraintHours > 0 ? a.throughput / a.constraintHours : null,
+    averageUnitThroughputMaterial: !missingMaterial.has(a.id) && a.units > 0 ? a.unitMaterialMargin / a.units : null,
+    constraintHoursPerUnit: !missingConstraint.has(a.id) && a.units > 0 ? a.constraintHours / a.units : null,
   }));
 }

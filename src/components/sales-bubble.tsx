@@ -10,7 +10,7 @@ export type AxisKey = "unitsPerTime" | "throughput" | "averageThroughputPerUnit"
 export interface BubbleAxis { key: AxisKey; label: string; money?: boolean }
 const SIZE_LABELS: Record<BubbleSize, string> = { throughput: "Total throughput", constraintHours: "Constraint hours", revenue: "Revenue" };
 
-const axisValue = (d: Datum, axis: BubbleAxis) => (axis.money ? money(d[axis.key]) : num(d[axis.key], 2));
+const axisValue = (d: Datum, axis: BubbleAxis) => { const v = d[axis.key]; return v == null ? "Unavailable" : (axis.money ? money(v) : num(v, 2)); };
 
 export function SalesBubble({ data, sizeKey, unit, onPick, selected, xAxis, yAxis }: { data: Datum[]; sizeKey: BubbleSize; unit: TimeUnit; onPick: (id: string) => void; selected: string | null; xAxis?: BubbleAxis; yAxis?: BubbleAxis }) {
   if (!data.length) return <EmptyState title="No invoice data yet" />;

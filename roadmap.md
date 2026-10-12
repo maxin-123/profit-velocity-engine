@@ -3,19 +3,23 @@
 - [x] Separate Charts tab: throughput and constraint-time product bubbles, customer bubbles, distinct entity colors, linked details
 - [x] Product bubbles and details: quantity-weighted average throughput per unit and average profit velocity
 - [x] Customer chart: units per time; both charts: profit velocity in bubble information
-
-- [ ] Database: schema, RLS, roles, audit triggers, lock rules, seed function
-- [ ] Demo accounts (admin/analyst/viewer) bootstrap
-- [ ] Theme + app shell (sidebar, top bar, scenario selector, user menu)
-- [ ] Auth pages: login, signup (new company / invite), forgot + reset password
-- [ ] Calculation engine + tests; permissions matrix + tests
-- [ ] Dashboard
-- [ ] Scenarios (list, create/duplicate/rename/reset/lock/delete, compare, audit tab)
-- [ ] Profit Velocity workspace
-- [ ] Financial Statements (P&L, cash flow, balance sheet, variance, export)
-- [ ] Drivers & Assumptions (6 tabs, validation, history/restore)
-- [ ] Products & Materials (CRUD, BOM, constraint times, CSV import)
-- [ ] Reports & Analytics
-- [ ] Admin: users/invites/roles, permissions matrix, audit log
-- [ ] Settings
-- [ ] README + AGENTS.md
+- [x] Constraint-time chart: X = throughput per unit (price − material cost), Y = constraint time per unit (hr)
+- [x] Total throughput chart: Y = throughput per unit, bubble size = total throughput
+- [x] Working capital drivers (DSO / DIO / DPO) editable per scenario
+- [x] Customers & Sales: invoice upload, destinations, quantities, selling prices
+- [x] Sample customers and invoice lines seeded for the Anda Co company
+- [x] Database: schema, RLS, roles, audit triggers, lock rules, seed function
+- [x] Demo accounts (admin/analyst/viewer) bootstrap
+- [x] Theme + app shell (sidebar, top bar, scenario selector, user menu)
+- [x] Auth pages: login, signup (new company / invite), forgot + reset password
+- [x] Calculation engine + tests; permissions matrix + tests
+- [x] Dashboard
+- [x] Scenarios (list, create/duplicate/rename/reset/lock/delete, compare, audit tab)
+- [x] Profit Velocity workspace
+- [x] Financial Statements (P&L, cash flow, balance sheet, variance, export)
+- [x] Drivers & Assumptions (6 tabs, validation, history/restore)
+- [x] Products & Materials (CRUD, BOM, constraint times, CSV import)
+- [x] Reports & Analytics
+- [x] Admin: users/invites/roles, permissions matrix, audit log
+- [x] Settings
+- [x] README + AGENTS.md

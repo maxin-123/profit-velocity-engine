@@ -112,8 +112,9 @@ export function SalesWorkspace({ charts = false }: { charts?: boolean }) {
       {charts && <div className="grid gap-6 xl:grid-cols-2">
         <section className="min-w-0 space-y-3" aria-label="Product throughput chart">
           <h2 className="text-sm font-semibold">Products — total throughput</h2>
-          <p className="text-xs text-muted-foreground">Bubble size: (selling price − direct costs) × units sold</p>
-          <SalesBubble data={byProduct} sizeKey="throughput" unit={unit} selected={selProduct} onPick={(id) => pick("p", id)} />
+          <p className="text-xs text-muted-foreground">X: units per {per} · Y: throughput per unit (selling price − direct costs) · Bubble size: total throughput</p>
+          <SalesBubble data={byProduct} sizeKey="throughput" unit={unit} selected={selProduct} onPick={(id) => pick("p", id)}
+            yAxis={{ key: "averageThroughputPerUnit", label: "Throughput / unit (price − direct costs)", money: true }} />
         </section>
         <section className="min-w-0 space-y-3" aria-label="Product constraint time chart">
           <h2 className="text-sm font-semibold">Products — constraint time consumed</h2>

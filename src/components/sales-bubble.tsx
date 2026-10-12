@@ -6,7 +6,7 @@ import type { Agg, TimeUnit } from "@/lib/sales";
 import { bubbleMagnitude, entityColors, type BubbleSize } from "@/lib/sales-chart";
 
 type Datum = Agg & { name: string };
-export type AxisKey = "unitsPerTime" | "throughput" | "averageUnitThroughputMaterial" | "constraintHoursPerUnit";
+export type AxisKey = "unitsPerTime" | "throughput" | "averageThroughputPerUnit" | "averageUnitThroughputMaterial" | "constraintHoursPerUnit";
 export interface BubbleAxis { key: AxisKey; label: string; money?: boolean }
 const SIZE_LABELS: Record<BubbleSize, string> = { throughput: "Total throughput", constraintHours: "Constraint hours", revenue: "Revenue" };
 

@@ -23,3 +23,7 @@
 - [x] Admin: users/invites/roles, permissions matrix, audit log
 - [x] Settings
 - [x] README + AGENTS.md
+- [x] Readapt: remove cash flow & balance sheet; add Invested Capital + ROIC
+- [x] Products & Materials: wizards/popup forms instead of grids
+- [x] Charts, Reports, Customers & Sales: shown only after Generate Report
+- [ ] Remaining brief sections (after Global Design Rule 2) — waiting on the rest of the brief

@@ -12,9 +12,16 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { money, num } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { z } from "zod";
+import { FormDialog } from "@/components/form-dialog";
+import { FileBarChart, Plus } from "lucide-react";
 
 const customersQ = { queryKey: ["customers"], queryFn: async () => { const { data, error } = await supabase.from("customers").select("*").order("name"); if (error) throw error; return data; } };
 const invoicesQ = { queryKey: ["invoice_lines"], queryFn: async () => { const { data, error } = await supabase.from("invoice_lines").select("*").order("invoice_date", { ascending: false }).limit(5000); if (error) throw error; return data; } };
+
+type Report = "all" | "throughput" | "constraint" | "customers" | "sales";
+const REPORTS: Record<Report, string> = { all: "All sales charts", throughput: "Products — total throughput", constraint: "Products — constraint time consumed", customers: "Customers — total purchases", sales: "Sales detail report (products, customers, invoices)" };
+const customerSchema = z.object({ name: z.string().trim().min(1, "Required").max(120), city: z.string().max(80).optional(), country: z.string().max(80).optional() });
 
 const COLS = ["invoice_no", "date", "customer", "city", "country", "sku", "quantity", "unit_price"];
 
@@ -22,7 +29,11 @@ export function SalesWorkspace({ charts = false }: { charts?: boolean }) {
   const ws = useWorkspace();
   const qc = useQueryClient();
   const fileRef = useRef<HTMLInputElement>(null);
-  const [unit, setUnit] = useState<TimeUnit>("day");
+  const [draftUnit, setUnit] = useState<TimeUnit>("day");
+  const [report, setReport] = useState<Report>(charts ? "all" : "sales");
+  const [period, setPeriod] = useState<string>("all");
+  const [generated, setGenerated] = useState<{ unit: TimeUnit; report: Report; period: string } | null>(null);
+  const unit = generated?.unit ?? "day";
   const [selProduct, setSelProduct] = useState<string | null>(null);
   const [selCustomer, setSelCustomer] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -31,7 +42,13 @@ export function SalesWorkspace({ charts = false }: { charts?: boolean }) {
   const model = useModel(ws.scenarioId);
   const canEdit = ws.can("edit");
 
-  const lines: SaleLine[] = useMemo(() => (invoices.data ?? []).map((l) => ({ customerId: l.customer_id, productId: l.product_id, date: l.invoice_date, quantity: Number(l.quantity), unitPrice: Number(l.unit_price) })), [invoices.data]);
+  const allLines: SaleLine[] = useMemo(() => (invoices.data ?? []).map((l) => ({ customerId: l.customer_id, productId: l.product_id, date: l.invoice_date, quantity: Number(l.quantity), unitPrice: Number(l.unit_price) })), [invoices.data]);
+  const cutoff = useMemo(() => {
+    if (!generated || generated.period === "all" || !allLines.length) return null;
+    const last = Math.max(...allLines.map((l) => new Date(l.date).getTime()));
+    const d = new Date(last); d.setMonth(d.getMonth() - Number(generated.period)); return d.getTime();
+  }, [generated, allLines]);
+  const lines = useMemo(() => (cutoff == null ? allLines : allLines.filter((l) => new Date(l.date).getTime() > cutoff)), [allLines, cutoff]);
   const tvc = useMemo(() => {
     const t: Record<string, number> = {};
     model.result?.products.forEach((p) => { t[p.id] = p.tvc; });
@@ -96,41 +113,58 @@ export function SalesWorkspace({ charts = false }: { charts?: boolean }) {
   if (customers.isLoading || invoices.isLoading || model.isLoading) return <LoadingBlock />;
   const per = { hour: "hour", day: "day", month: "month" }[unit];
 
+  const show = (r: Report) => generated?.report === r || (generated?.report === "all" && r !== "sales");
   return (
     <div className="space-y-4">
       <PageHeader title={charts ? "Charts" : "Customers & Sales"}
         actions={<>
-          <Select value={unit} onValueChange={(v) => setUnit(v as TimeUnit)}>
-            <SelectTrigger className="h-9 w-36" aria-label="Time unit"><SelectValue /></SelectTrigger>
-            <SelectContent><SelectItem value="hour">Per hour</SelectItem><SelectItem value="day">Per day</SelectItem><SelectItem value="month">Per month</SelectItem></SelectContent>
-          </Select>
+          {canEdit && !charts && <FormDialog trigger={<Button size="sm" variant="outline"><Plus className="size-4" />Add customer</Button>} title="Add customer" schema={customerSchema} defaults={{ name: "", city: "", country: "" }}
+            fields={[{ name: "name", label: "Customer name" }, { name: "city", label: "City" }, { name: "country", label: "Country" }]}
+            onSubmit={async (v) => { const { error } = await supabase.from("customers").insert({ name: v.name, city: v.city || null, country: v.country || null, company_id: ws.company.id }); if (error) throw new Error(error.message.includes("duplicate") ? "Customer already exists" : error.message); qc.invalidateQueries({ queryKey: ["customers"] }); }} />}
           {!charts && <Button size="sm" variant="outline" onClick={downloadTemplate}><Download className="size-4" />Template</Button>}
           {canEdit && !charts && <><input ref={fileRef} type="file" accept=".csv,.xlsx,.xls" className="hidden" onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} />
             <Button size="sm" disabled={busy} onClick={() => fileRef.current?.click()}><Upload className="size-4" />{busy ? "Importing…" : "Upload invoices"}</Button></>}
         </>} />
+      {!charts && <p className="text-sm text-muted-foreground">{customers.data?.length ?? 0} customers · {invoices.data?.length ?? 0} invoice lines on file. Upload invoices or add customers above; generate a report to view them.</p>}
+      <Panel title="Report options">
+        <div className="flex flex-wrap items-end gap-3 p-4">
+          <div className="space-y-1"><span className="text-xs text-muted-foreground">Report</span>
+            <Select value={report} onValueChange={(v) => setReport(v as Report)}><SelectTrigger className="h-9 w-72" aria-label="Report"><SelectValue /></SelectTrigger>
+              <SelectContent>{(charts ? (["all", "throughput", "constraint", "customers"] as Report[]) : (["sales"] as Report[])).map((k) => <SelectItem key={k} value={k}>{REPORTS[k]}</SelectItem>)}</SelectContent></Select></div>
+          <div className="space-y-1"><span className="text-xs text-muted-foreground">Time unit</span>
+            <Select value={draftUnit} onValueChange={(v) => setUnit(v as TimeUnit)}><SelectTrigger className="h-9 w-36" aria-label="Time unit"><SelectValue /></SelectTrigger>
+              <SelectContent><SelectItem value="hour">Per hour</SelectItem><SelectItem value="day">Per day</SelectItem><SelectItem value="month">Per month</SelectItem></SelectContent></Select></div>
+          <div className="space-y-1"><span className="text-xs text-muted-foreground">Period</span>
+            <Select value={period} onValueChange={setPeriod}><SelectTrigger className="h-9 w-44" aria-label="Period"><SelectValue /></SelectTrigger>
+              <SelectContent><SelectItem value="all">All invoices</SelectItem><SelectItem value="3">Last 3 months</SelectItem><SelectItem value="6">Last 6 months</SelectItem><SelectItem value="12">Last 12 months</SelectItem></SelectContent></Select></div>
+          <Button onClick={() => { setGenerated({ unit: draftUnit, report, period }); setSelProduct(null); setSelCustomer(null); }}><FileBarChart className="size-4" />Generate Report</Button>
+        </div>
+      </Panel>
+      {!generated ? <EmptyState title="No report generated" description="Choose your options and click Generate Report." /> : <>
 
       {charts && <div className="grid gap-6 xl:grid-cols-2">
+        {show("throughput") && (
         <section className="min-w-0 space-y-3" aria-label="Product throughput chart">
           <h2 className="text-sm font-semibold">Products — total throughput</h2>
           <p className="text-xs text-muted-foreground">X: units per {per} · Y: throughput per unit (selling price − direct costs) · Bubble size: total throughput</p>
           <SalesBubble data={byProduct} sizeKey="throughput" unit={unit} selected={selProduct} onPick={(id) => pick("p", id)}
             yAxis={{ key: "averageThroughputPerUnit", label: "Throughput / unit (price − direct costs)", money: true }} />
-        </section>
-        <section className="min-w-0 space-y-3" aria-label="Product constraint time chart">
+        </section>)}
+        {show("constraint") && <section className="min-w-0 space-y-3" aria-label="Product constraint time chart">
           <h2 className="text-sm font-semibold">Products — constraint time consumed</h2>
           <p className="text-xs text-muted-foreground">X: T/unit = price − material cost · Y: constraint time per unit · Bubble size: constraint time per unit × units sold</p>
           <SalesBubble data={byProduct} sizeKey="constraintHours" unit={unit} selected={selProduct} onPick={(id) => pick("p", id)}
             xAxis={{ key: "averageUnitThroughputMaterial", label: "Throughput / unit (price − material)", money: true }}
             yAxis={{ key: "constraintHoursPerUnit", label: "Constraint time / unit (hr)" }} />
-        </section>
-        <section className="min-w-0 space-y-3 xl:col-span-2" aria-label="Customer purchases chart">
+        </section>}
+        {show("customers") && <section className="min-w-0 space-y-3 xl:col-span-2" aria-label="Customer purchases chart">
           <h2 className="text-sm font-semibold">Customers — total purchases</h2>
           <p className="text-xs text-muted-foreground">Bubble size: customer revenue</p>
           <SalesBubble data={byCustomer} sizeKey="revenue" unit={unit} selected={selCustomer} onPick={(id) => pick("c", id)} />
-        </section>
+        </section>}
       </div>}
 
-      <Panel title="Product details" bodyClass="p-0">
+      {show("throughput") || show("constraint") || show("sales") ? <Panel title="Product details" bodyClass="p-0">
         <GridTable><thead><tr><Th>Product</Th><Th right>Units sold</Th><Th right>{`Units / ${per}`}</Th><Th right>Revenue</Th><Th right>Avg price</Th><Th right>TVC / unit</Th><Th right>Throughput</Th><Th right>Avg throughput / unit</Th><Th right>Avg PV ($/constraint hr)</Th><Th right>Customers</Th></tr></thead>
           <tbody>{byProduct.sort((a, b) => b.revenue - a.revenue).map((a) => { return (
             <tr key={a.id} id={`p-${a.id}`} onClick={() => setSelProduct(a.id)} className={cn("cursor-pointer", selProduct === a.id && "bg-accent")}>
@@ -139,9 +173,9 @@ export function SalesWorkspace({ charts = false }: { charts?: boolean }) {
               <Td right className="num">{money(a.throughput)}</Td><Td right className="num">{a.averageThroughputPerUnit == null ? "—" : money(a.averageThroughputPerUnit)}</Td><Td right className="num">{a.profitVelocity == null ? "—" : money(a.profitVelocity)}</Td>
               <Td right className="num">{new Set(lines.filter((l) => l.productId === a.id).map((l) => l.customerId)).size}</Td>
             </tr>); })}</tbody></GridTable>
-      </Panel>
+      </Panel> : null}
 
-      <Panel title="Customer details" bodyClass="p-0">
+      {show("customers") || show("sales") ? <Panel title="Customer details" bodyClass="p-0">
         <GridTable><thead><tr><Th>Customer</Th><Th>City</Th><Th>Country</Th><Th right>Invoice lines</Th><Th right>Units</Th><Th right>Revenue</Th><Th right>{`Avg revenue / ${per}`}</Th><Th right>Throughput</Th><Th>Top product</Th></tr></thead>
           <tbody>{byCustomer.sort((a, b) => b.revenue - a.revenue).map((a) => { const c = customers.data?.find((x) => x.id === a.id);
             const top = aggregateSales(lines.filter((l) => l.customerId === a.id), "productId", tvc, unit).sort((x, y) => y.revenue - x.revenue)[0];
@@ -151,17 +185,18 @@ export function SalesWorkspace({ charts = false }: { charts?: boolean }) {
               <Td right className="num">{num(a.units, 0)}</Td><Td right className="num">{money(a.revenue)}</Td><Td right className="num">{money(a.revenuePerTime)}</Td>
               <Td right className="num">{money(a.throughput)}</Td><Td>{top ? prodName(top.id) : "—"}</Td>
             </tr>); })}</tbody></GridTable>
-      </Panel>
+      </Panel> : null}
 
-      <Panel title={`Invoices (${invoices.data?.length ?? 0} lines)`} bodyClass="p-0 max-h-[480px] overflow-auto">
+      {!charts && <Panel title={`Invoices (${invoices.data?.length ?? 0} lines)`} bodyClass="p-0 max-h-[480px] overflow-auto">
         {!invoices.data?.length ? <EmptyState title="No invoices" description="Download the template, fill it in, and upload it." /> :
         <GridTable><thead><tr><Th>Invoice</Th><Th>Date</Th><Th>Customer</Th><Th>Destination</Th><Th>Product</Th><Th right>Qty</Th><Th right>Selling price</Th><Th right>Amount</Th></tr></thead>
-          <tbody>{invoices.data.filter((l) => (!selCustomer || l.customer_id === selCustomer) && (!selProduct || l.product_id === selProduct)).map((l) => (
+          <tbody>{invoices.data.filter((l) => (cutoff == null || new Date(l.invoice_date).getTime() > cutoff) && (!selCustomer || l.customer_id === selCustomer) && (!selProduct || l.product_id === selProduct)).map((l) => (
             <tr key={l.id}><Td>{l.invoice_no ?? "—"}</Td><Td>{new Date(l.invoice_date).toLocaleDateString()}</Td><Td>{custName(l.customer_id)}</Td>
               <Td>{[l.city, l.country].filter(Boolean).join(", ") || "—"}</Td><Td>{prodName(l.product_id)}</Td>
               <Td right className="num">{num(Number(l.quantity), 0)}</Td><Td right className="num">{money(Number(l.unit_price))}</Td><Td right className="num">{money(Number(l.quantity) * Number(l.unit_price))}</Td></tr>))}</tbody></GridTable>}
-      </Panel>
+      </Panel>}
       {(selProduct || selCustomer) && <Button variant="outline" size="sm" onClick={() => { setSelProduct(null); setSelCustomer(null); }}>Clear selection</Button>}
+      </>}
     </div>
   );
 }

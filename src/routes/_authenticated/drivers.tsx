@@ -27,7 +27,7 @@ const TABS = [
   { key: "mix", label: "Mix", cats: ["mix"], help: "Share of total volume per product. Must sum to 100%." },
   { key: "infl", label: "Inflation / FX", cats: ["inflation", "fx"], help: "Annual inflation % per material and FX rate per currency into company currency." },
   { key: "overhead", label: "Overhead", cats: ["overhead"], help: "Operating expense per period." },
-  { key: "wc", label: "Working capital", cats: ["working_capital"], help: "Days used for the balance sheet: AR = revenue × DSO/30, Inventory = materials × DIO/30, AP = materials × DPO/30." },
+  { key: "wc", label: "Working capital", cats: ["working_capital"], help: "Days used for invested capital: AR = revenue × DSO/30, Inventory = materials × DIO/30, AP = materials × DPO/30." },
 ] as const;
 const VERSIONS = ["Actual", "Budget", "Forecast", "Simulation"] as const;
 

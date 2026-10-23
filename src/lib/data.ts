@@ -112,7 +112,7 @@ export async function persistResults(scenarioId: string, companyId: string, resu
     contribution_margin: p.cm, profit_velocity: p.pv, score: p.score, computed_at: new Date().toISOString(),
   }));
   const s = buildStatements(result);
-  const fl = (["pnl", "cashflow", "balance"] as const).flatMap((st) =>
+  const fl = (["pnl", "invested"] as const).flatMap((st) =>
     s[st].flatMap((l) => l.values.map((v, i) => ({
       company_id: companyId, scenario_id: scenarioId, statement: st, line_item: l.key, period: i + 1, amount: v, computed_at: new Date().toISOString(),
     }))));

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { computeScenario, optimalMix, profitVelocity, throughputPerUnit, contributionMargin, velocityScores, buildStatements } from "./index";
+import { computeScenario, optimalMix, profitVelocity, throughputPerUnit, contributionMargin, velocityScores, buildStatements, investedCapital } from "./index";
 import { can } from "../permissions";
 
 const products = [
@@ -76,12 +76,18 @@ describe("constraint capacity", () => {
 });
 
 describe("statements", () => {
-  it("balance sheet balances", () => {
+  it("produces only P&L and invested capital", () => {
     const r = computeScenario({ products, materials, drivers, constraintCapacityHours: 1000 });
-    const s = buildStatements(r);
-    const assets = s.balance.find((l) => l.key === "assets")!.values;
-    const le = s.balance.find((l) => l.key === "le")!.values;
-    expect(assets).toEqual(le);
+    const s = buildStatements(r) as Record<string, unknown>;
+    expect(Object.keys(s).sort()).toEqual(["invested", "pnl", "roic"]);
+  });
+  it("invested capital = AR + inventory − AP + fixed assets", () => {
+    const r = computeScenario({ products, materials, drivers, constraintCapacityHours: 1000 });
+    const ic = investedCapital(r);
+    const get = (k: string) => ic.lines.find((l) => l.key === k)!.values[0];
+    const p = r.periods[0];
+    expect(get("ar")).toBeCloseTo((p.revenue * r.wc.dso) / 30);
+    expect(get("ic")).toBeCloseTo(get("ar") + get("inv") + get("ap") + get("fixed"));
   });
 });
 

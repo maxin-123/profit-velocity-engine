@@ -250,9 +250,7 @@ export const FIN_ASSUMPTIONS = {
   dio: 30,
   dpo: 35,
   capexPerPeriod: 25000,
-  openingCash: 1_500_000,
   openingFixedAssets: 4_000_000,
-  equity: 3_000_000,
 };
 
 export interface StatementLine {
@@ -298,45 +296,38 @@ export function buildStatements(r: EngineResult) {
     line("net", "Net income", net, { bold: true }),
   ];
 
+  const ic = investedCapital(r, ebit);
+  return { pnl, invested: ic.lines, roic: ic.roic };
+}
+
+/** Invested Capital = AR + Inventory − AP + net fixed assets. ROIC = annual EBIT after tax ÷ average IC. */
+export function investedCapital(r: EngineResult, ebit?: number[]) {
+  const A = FIN_ASSUMPTIONS;
+  const P = r.periods;
   const W = r.wc ?? { dso: A.dso, dio: A.dio, dpo: A.dpo };
+  const stock = (key: string, label: string, values: number[], bold = false): StatementLine => ({ key, label, values, total: values[values.length - 1] ?? 0, bold });
   const ar = P.map((p) => (p.revenue * W.dso) / 30);
   const inv = P.map((p) => (p.materials * W.dio) / 30);
   const ap = P.map((p) => (p.materials * W.dpo) / 30);
   const nwc = ar.map((v, i) => v + inv[i] - ap[i]);
-  const dNwc = nwc.map((v, i) => -(v - (i === 0 ? v : nwc[i - 1])));
-  const addDa = da.map((v) => -v);
-  const cfo = net.map((v, i) => v + addDa[i] + dNwc[i]);
-  const capex = P.map(() => -A.capexPerPeriod);
-  const fcf = cfo.map((v, i) => v + capex[i]);
-  const cash: number[] = [];
-  fcf.forEach((v, i) => cash.push((i === 0 ? A.openingCash : cash[i - 1]) + v));
-
-  const cashflow: StatementLine[] = [
-    line("net", "Net income", net),
-    line("da", "Add back D&A", addDa),
-    line("nwc", "Change in working capital", dNwc),
-    line("cfo", "Cash from operations", cfo, { bold: true }),
-    line("capex", "Capital expenditure", capex),
-    line("fcf", "Free cash flow", fcf, { bold: true }),
-    line("cash", "Closing cash", cash, { bold: true }, true),
-  ];
-
   const fixed: number[] = [];
-  capex.forEach((c, i) => fixed.push((i === 0 ? A.openingFixedAssets : fixed[i - 1]) - c + da[i]));
-  const totalAssets = cash.map((c, i) => c + ar[i] + inv[i] + fixed[i]);
-  const retained = totalAssets.map((t, i) => t - ap[i] - A.equity);
-  const balance: StatementLine[] = [
-    line("cash", "Cash", cash, {}, true),
-    line("ar", "Accounts receivable", ar, {}, true),
-    line("inv", "Inventory", inv, {}, true),
-    line("fixed", "Fixed assets (net)", fixed, {}, true),
-    line("assets", "Total assets", totalAssets, { bold: true }, true),
-    line("ap", "Accounts payable", ap, {}, true),
-    line("equity", "Paid-in equity", P.map(() => A.equity), {}, true),
-    line("retained", "Retained earnings", retained, {}, true),
-    line("le", "Total liabilities & equity", totalAssets, { bold: true }, true),
-  ];
-  return { pnl, cashflow, balance };
+  P.forEach((p, i) => fixed.push((i === 0 ? A.openingFixedAssets : fixed[i - 1]) + A.capexPerPeriod - p.overhead * A.daPctOfOverhead));
+  const total = nwc.map((v, i) => v + fixed[i]);
+  const e = ebit ?? P.map((p) => p.profit - p.overhead * A.daPctOfOverhead);
+  const nopat = e.reduce((a, v) => a + v, 0) * (1 - A.taxRate);
+  const avgIC = total.reduce((a, v) => a + v, 0) / (total.length || 1);
+  return {
+    lines: [
+      stock("ar", "Accounts receivable", ar),
+      stock("inv", "Inventory", inv),
+      stock("ap", "Accounts payable (deducted)", ap.map((v) => -v)),
+      stock("nwc", "Net working capital", nwc, true),
+      stock("fixed", "Fixed assets (net)", fixed),
+      stock("ic", "Total invested capital", total, true),
+    ],
+    roic: avgIC > 0 ? nopat / avgIC : 0,
+    averageInvestedCapital: avgIC,
+  };
 }
 
 export function variance(a: number, b: number) {

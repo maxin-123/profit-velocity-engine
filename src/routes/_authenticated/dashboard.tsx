@@ -6,7 +6,7 @@ import { useModel } from "@/lib/data";
 import { Kpi, LoadingBlock, PageHeader, Panel, ErrorBanner, EmptyState, KPI_DEFS } from "@/components/kit";
 import { Button } from "@/components/ui/button";
 import { money, num, periodLabel } from "@/lib/format";
-import { variance } from "@/lib/engine";
+import { variance, investedCapital } from "@/lib/engine";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({ meta: [{ title: "Dashboard — AndaFlow" }, { name: "description", content: "Scenario KPIs and trends." }, { property: "og:title", content: "Dashboard — AndaFlow" }, { property: "og:description", content: "Scenario KPIs and trends." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
@@ -23,6 +23,7 @@ function Dashboard() {
   if (m.error) return <ErrorBanner error={m.error} />;
   if (m.isLoading || !m.result) return <LoadingBlock />;
   const r = m.result, b = base.result ?? r;
+  const ic = investedCapital(r), bic = investedCapital(b);
   const hasBase = !!ws.scenario?.base_scenario_id;
   const d = (a: number, c: number) => (hasBase ? variance(a, c).pct : null);
   const fy = ws.company.fiscal_year_start;
@@ -55,11 +56,12 @@ function Dashboard() {
         <Kpi label="Contribution margin" value={money(r.totals.cm, true)} delta={d(r.totals.cm, b.totals.cm)} hint={KPI_DEFS.CM} />
         <Kpi label="Profit Velocity Score" value={num(r.totals.velocityScore, 0)} delta={d(r.totals.velocityScore, b.totals.velocityScore)} hint={`Throughput per constraint-hour of the whole mix vs. the best single product. ${KPI_DEFS.SCORE}`} />
       </div>
-      <div className="mt-4 grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <div className="mt-4 grid grid-cols-2 gap-4 lg:grid-cols-5">
         <Kpi label="Operating profit" value={money(r.totals.profit, true)} delta={d(r.totals.profit, b.totals.profit)} hint={KPI_DEFS.PROFIT} />
         <Kpi label="Avg PV / constraint-hr" value={money(r.totals.avgPV)} delta={d(r.totals.avgPV, b.totals.avgPV)} hint={KPI_DEFS.PV} />
         <Kpi label="Constraint utilisation" value={`${num(r.totals.utilization * 100, 1)}%`} hint={KPI_DEFS.CAP} />
-        <Kpi label="Units planned" value={num(r.totals.volume)} delta={d(r.totals.volume, b.totals.volume)} />
+        <Kpi label="Avg invested capital" value={money(ic.averageInvestedCapital, true)} delta={d(ic.averageInvestedCapital, bic.averageInvestedCapital)} hint="Receivables + inventory − payables + net fixed assets, averaged over 12 months." />
+        <Kpi label="ROIC" value={`${num(ic.roic * 100, 1)}%`} hint="Annual operating profit after tax ÷ average invested capital." />
       </div>
       <div className="mt-4 grid gap-4 lg:grid-cols-2">
         <Panel title="Revenue trend" hint="Monthly revenue for the selected scenario vs. its base.">

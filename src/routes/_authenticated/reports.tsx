@@ -44,8 +44,8 @@ function Reports() {
   const base = gen?.base ?? draftBase;
   const ids = Array.from(new Set([ws.scenarioId, base, ...ws.scenarios.slice(0, 4).map((s) => s.id)])).filter(Boolean);
   const q = useQuery({ queryKey: ["reports", ids], queryFn: () => loadModels(ids), enabled: !!ws.scenarioId && !!gen });
-  if (q.error) return <ErrorBanner error={q.error} />;
   const products = useModel(ws.scenarioId).products;
+  if (q.error) return <ErrorBanner error={q.error} />;
   const options = (
     <div className="mb-4 flex flex-wrap items-center gap-2">
       <Select value={kind} onValueChange={(v) => setKind(v as ReportKind)}><SelectTrigger className="w-56" aria-label="Report"><SelectValue /></SelectTrigger>

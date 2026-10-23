@@ -1,79 +1,61 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Plus, Upload, Download } from "lucide-react";
+import { z } from "zod";
+import { Plus, Upload, Download, Boxes, Package, Factory, Clock, Layers } from "lucide-react";
 import { useWorkspace } from "@/components/workspace";
 import { supabase } from "@/integrations/supabase/client";
 import { productsQ, materialsQ, bomQ, resourcesQ, timesQ, qk } from "@/lib/data";
 import { PageHeader, LoadingBlock, ErrorBanner, Panel } from "@/components/kit";
-import { EntityGrid, type Col } from "@/components/entity-grid";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { FormDialog } from "@/components/form-dialog";
 import { Button } from "@/components/ui/button";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { exportCSV, parseCSV } from "@/lib/export";
 
 export const Route = createFileRoute("/_authenticated/products")({
-  head: () => ({ meta: [{ title: "Products & Materials — AndaFlow" }, { name: "description", content: "Manage products, materials, bills of materials and constraint times." }, { property: "og:title", content: "Products & Materials — AndaFlow" }, { property: "og:description", content: "Manage products, materials, bills of materials and constraint times." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
+  head: () => ({ meta: [{ title: "Products & Materials — AndaFlow" }, { name: "description", content: "Add products, materials, bills of materials and constraint times through guided wizards." }, { property: "og:title", content: "Products & Materials — AndaFlow" }, { property: "og:description", content: "Add products, materials, bills of materials and constraint times through guided wizards." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
   component: Products,
 });
 
-const P_COLS: Col[] = [
-  { key: "sku", label: "SKU", required: true, width: "w-24" }, { key: "name", label: "Name", required: true, width: "w-48" }, { key: "category", label: "Category", width: "w-32" },
-  { key: "price", label: "Price", type: "number", min: 0 }, { key: "freight_per_unit", label: "Freight/u", type: "number", min: 0, hint: "Part of totally variable cost" },
-  { key: "commission_per_unit", label: "Commission/u", type: "number", min: 0, hint: "Part of totally variable cost" },
-  { key: "variable_labor", label: "Var. labor/u", type: "number", min: 0, hint: "Other variable cost — deducted for CM, not T" }, { key: "active", label: "Active", type: "bool" },
-];
-const M_COLS: Col[] = [
-  { key: "code", label: "Code", required: true, width: "w-24" }, { key: "name", label: "Name", required: true, width: "w-48" }, { key: "unit", label: "Unit", width: "w-20" },
-  { key: "unit_cost", label: "Unit cost", type: "number", min: 0 }, { key: "currency", label: "Currency", width: "w-20", hint: "Converted using FX drivers" },
-];
+const money0 = z.number({ invalid_type_error: "Enter a number" }).min(0, "Must be 0 or more");
+const productSchema = z.object({
+  sku: z.string().trim().min(1, "Required").max(40), name: z.string().trim().min(1, "Required").max(120), category: z.string().max(60).optional(),
+  price: money0, freight_per_unit: money0, commission_per_unit: money0, variable_labor: money0,
+  resource_id: z.string().optional(), minutes_per_unit: money0,
+});
+const materialSchema = z.object({ code: z.string().trim().min(1, "Required").max(40), name: z.string().trim().min(1, "Required").max(120), unit: z.string().max(20), unit_cost: money0, currency: z.string().trim().length(3, "3-letter code") });
+const bomSchema = z.object({ product_id: z.string().min(1, "Required"), material_id: z.string().min(1, "Required"), qty_per_unit: money0 });
+const timeSchema = z.object({ product_id: z.string().min(1, "Required"), resource_id: z.string().min(1, "Required"), minutes_per_unit: money0 });
+const resourceSchema = z.object({ name: z.string().trim().min(1, "Required").max(80), capacity_hours: money0, is_constraint: z.boolean() });
+const priceSchema = z.object({ product_id: z.string().min(1, "Required"), price: money0 });
+
+function Action({ icon, title, text, children }: { icon: ReactNode; title: string; text: string; children: ReactNode }) {
+  return (
+    <div className="flex flex-col gap-3 rounded-lg border bg-card p-4">
+      <div className="flex items-center gap-2 text-sm font-semibold">{icon}{title}</div>
+      <p className="flex-1 text-xs text-muted-foreground">{text}</p>
+      <div className="flex flex-wrap gap-2">{children}</div>
+    </div>
+  );
+}
 
 function Products() {
   const ws = useWorkspace();
   const qc = useQueryClient();
   const products = useQuery(productsQ), materials = useQuery(materialsQ), bom = useQuery(bomQ), resources = useQuery(resourcesQ), times = useQuery(timesQ);
-  const [bomProduct, setBomProduct] = useState("");
-  const [addMat, setAddMat] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
   const [importTarget, setImportTarget] = useState<"products" | "materials">("products");
-  const canEdit = ws.can("edit"), canDelete = ws.can("delete");
+  const canEdit = ws.can("edit");
   const err = [products, materials, bom, resources, times].find((x) => x.error)?.error;
   if (err) return <ErrorBanner error={err} />;
   if (!products.data || !materials.data || !bom.data || !resources.data || !times.data) return <LoadingBlock />;
   const inv = (...k: (readonly unknown[])[]) => k.forEach((x) => qc.invalidateQueries({ queryKey: x }));
-  const selProduct = bomProduct || products.data[0]?.id || "";
-
-  async function addProduct() {
-    const n = products.data!.length + 1;
-    const { error } = await supabase.from("products").insert({ sku: `NEW-${n}-${Date.now() % 1000}`, name: "New product", company_id: ws.company.id });
-    if (error) return toast.error(error.message);
-    inv(qk.products);
-  }
-  async function addMaterial() {
-    const { error } = await supabase.from("materials").insert({ code: `MAT-${Date.now() % 10000}`, name: "New material", company_id: ws.company.id });
-    if (error) return toast.error(error.message);
-    inv(qk.materials);
-  }
-  async function addResource() {
-    const { error } = await supabase.from("resources").insert({ name: "New resource", capacity_hours: 400, company_id: ws.company.id });
-    if (error) return toast.error(error.message);
-    inv(qk.resources);
-  }
-  async function addBomLine() {
-    if (!addMat) return toast.error("Pick a material");
-    const { error } = await supabase.from("product_materials").insert({ product_id: selProduct, material_id: addMat, qty_per_unit: 1, company_id: ws.company.id });
-    if (error) return toast.error(error.message.includes("duplicate") ? "Material already in BOM" : error.message);
-    setAddMat(""); inv(qk.bom);
-  }
-  async function ensureTimes() {
-    const rows = products.data!.flatMap((p) => resources.data!.filter((r) => !times.data!.some((t) => t.product_id === p.id && t.resource_id === r.id))
-      .map((r) => ({ product_id: p.id, resource_id: r.id, minutes_per_unit: 0, company_id: ws.company.id })));
-    if (!rows.length) return toast.info("All products already have times for every resource");
-    const { error } = await supabase.from("product_resource_times").insert(rows);
-    if (error) return toast.error(error.message);
-    inv(qk.times);
-  }
+  const cid = ws.company.id;
+  const constraint = resources.data.find((r) => r.is_constraint);
+  const pOpts = products.data.map((p) => ({ value: p.id, label: `${p.sku} · ${p.name}` }));
+  const mOpts = materials.data.map((m) => ({ value: m.id, label: `${m.code} · ${m.name}` }));
+  const rOpts = resources.data.map((r) => ({ value: r.id, label: `${r.name}${r.is_constraint ? " (constraint)" : ""}` }));
+  const ok = (e: { message: string } | null) => { if (e) throw new Error(e.message.includes("duplicate") ? "That record already exists" : e.message); };
 
   async function onImport(file: File) {
     const rows = parseCSV(await file.text());
@@ -85,8 +67,8 @@ function Products() {
     const bad = rows.findIndex((r) => need.slice(0, 2).some((k) => !r[k]) || !Number.isFinite(Number(r[need[2]])) || Number(r[need[2]]) < 0);
     if (bad >= 0) return toast.error(`Row ${bad + 2} is invalid`);
     const payload = rows.map((r) => isP
-      ? { company_id: ws.company.id, sku: r.sku, name: r.name, category: r.category || null, price: Number(r.price), freight_per_unit: Number(r.freight_per_unit || 0), commission_per_unit: Number(r.commission_per_unit || 0), variable_labor: Number(r.variable_labor || 0) }
-      : { company_id: ws.company.id, code: r.code, name: r.name, unit: r.unit || "kg", unit_cost: Number(r.unit_cost), currency: r.currency || ws.company.currency });
+      ? { company_id: cid, sku: r.sku, name: r.name, category: r.category || null, price: Number(r.price), freight_per_unit: Number(r.freight_per_unit || 0), commission_per_unit: Number(r.commission_per_unit || 0), variable_labor: Number(r.variable_labor || 0) }
+      : { company_id: cid, code: r.code, name: r.name, unit: r.unit || "kg", unit_cost: Number(r.unit_cost), currency: r.currency || ws.company.currency });
     const { error } = isP
       ? await supabase.from("products").upsert(payload as never, { onConflict: "company_id,sku" })
       : await supabase.from("materials").upsert(payload as never, { onConflict: "company_id,code" });
@@ -95,53 +77,67 @@ function Products() {
     inv(isP ? qk.products : qk.materials);
   }
 
-  const importBtn = (target: "products" | "materials") => canEdit && (
+  const btn = (label: string, primary = false) => <Button size="sm" variant={primary ? "default" : "outline"}><Plus className="size-4" />{label}</Button>;
+  const importBtn = (target: "products" | "materials") => (
     <Button size="sm" variant="outline" onClick={() => { setImportTarget(target); fileRef.current?.click(); }}><Upload className="size-4" />Import CSV</Button>);
 
-  const constraint = resources.data.find((r) => r.is_constraint);
   return (
     <div>
-      <PageHeader title="Products & Materials" description="Master data shared by every scenario." />
+      <PageHeader title="Products & Materials" description="Master data shared by every scenario. Add or change it with the guided forms below; view it through Reports." />
       <input ref={fileRef} type="file" accept=".csv,text/csv" className="hidden" aria-label="CSV file" onChange={(e) => { const f = e.target.files?.[0]; if (f) onImport(f); e.target.value = ""; }} />
-      <Tabs defaultValue="products">
-        <TabsList className="h-auto flex-wrap"><TabsTrigger value="products">Products</TabsTrigger><TabsTrigger value="materials">Materials</TabsTrigger><TabsTrigger value="bom">Bill of materials</TabsTrigger><TabsTrigger value="resources">Resources & constraint times</TabsTrigger></TabsList>
-        <TabsContent value="products" className="mt-4 space-y-3">
-          <div className="flex flex-wrap gap-2">{canEdit && <Button size="sm" onClick={addProduct}><Plus className="size-4" />Add product</Button>}{importBtn("products")}
-            <Button size="sm" variant="outline" onClick={() => exportCSV(products.data!.map(({ sku, name, category, price, freight_per_unit, commission_per_unit, variable_labor }) => ({ sku, name, category, price, freight_per_unit, commission_per_unit, variable_labor })), "products")}><Download className="size-4" />Export</Button></div>
-          <EntityGrid table="products" rows={products.data} cols={P_COLS} canEdit={canEdit} canDelete={canDelete} deleteLabel={(r) => String(r.name)} invalidate={[[...qk.products]]} />
-          <p className="text-xs text-muted-foreground">CSV columns: sku, name, category, price, freight_per_unit, commission_per_unit, variable_labor. Matching SKUs are updated.</p>
-        </TabsContent>
-        <TabsContent value="materials" className="mt-4 space-y-3">
-          <div className="flex flex-wrap gap-2">{canEdit && <Button size="sm" onClick={addMaterial}><Plus className="size-4" />Add material</Button>}{importBtn("materials")}</div>
-          <EntityGrid table="materials" rows={materials.data} cols={M_COLS} canEdit={canEdit} canDelete={canDelete} deleteLabel={(r) => String(r.name)} invalidate={[[...qk.materials]]} />
-          <p className="text-xs text-muted-foreground">CSV columns: code, name, unit, unit_cost, currency.</p>
-        </TabsContent>
-        <TabsContent value="bom" className="mt-4 space-y-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <Select value={selProduct} onValueChange={setBomProduct}><SelectTrigger className="w-64" aria-label="Product"><SelectValue /></SelectTrigger>
-              <SelectContent>{products.data.map((p) => <SelectItem key={p.id} value={p.id}>{p.sku} · {p.name}</SelectItem>)}</SelectContent></Select>
-            {canEdit && <>
-              <Select value={addMat} onValueChange={setAddMat}><SelectTrigger className="w-56" aria-label="Material to add"><SelectValue placeholder="Add material…" /></SelectTrigger>
-                <SelectContent>{materials.data.map((m) => <SelectItem key={m.id} value={m.id}>{m.code} · {m.name}</SelectItem>)}</SelectContent></Select>
-              <Button size="sm" onClick={addBomLine}><Plus className="size-4" />Add line</Button></>}
-          </div>
-          <EntityGrid table="product_materials" canEdit={canEdit} canDelete={canEdit} invalidate={[[...qk.bom]]}
-            rows={bom.data.filter((b) => b.product_id === selProduct).map((b) => ({ ...b, material: materials.data!.find((m) => m.id === b.material_id)?.name }))}
-            cols={[{ key: "material_id", label: "Material", type: "select", options: materials.data.map((m) => ({ value: m.id, label: `${m.code} · ${m.name}` })) }, { key: "qty_per_unit", label: "Qty per unit", type: "number", min: 0 }]}
-            deleteLabel={(r) => `BOM line ${String(r.material)}`} />
-        </TabsContent>
-        <TabsContent value="resources" className="mt-4 space-y-4">
-          <div className="flex gap-2">{canEdit && <><Button size="sm" onClick={addResource}><Plus className="size-4" />Add resource</Button><Button size="sm" variant="outline" onClick={ensureTimes}>Fill missing times</Button></>}</div>
-          <EntityGrid table="resources" rows={resources.data} canEdit={canEdit} canDelete={canDelete} invalidate={[[...qk.resources]]} deleteLabel={(r) => String(r.name)}
-            cols={[{ key: "name", label: "Resource", required: true, width: "w-48" }, { key: "is_constraint", label: "Constraint", type: "bool", hint: "The bottleneck used for Profit Velocity. Keep exactly one." }, { key: "capacity_hours", label: "Capacity hrs/period", type: "number", min: 0 }]} />
-          <Panel title="Minutes per unit" hint={`Constraint time drives PV. Current constraint: ${constraint?.name ?? "none"}`} bodyClass="p-0">
-            <EntityGrid table="product_resource_times" canEdit={canEdit} canDelete={false} invalidate={[[...qk.times]]}
-              rows={times.data.map((t) => ({ ...t, product: products.data!.find((p) => p.id === t.product_id)?.sku ?? "", resource: resources.data!.find((r) => r.id === t.resource_id)?.name ?? "" }))
-                .sort((a, b) => a.product.localeCompare(b.product) || a.resource.localeCompare(b.resource))}
-              cols={[{ key: "product", label: "Product" }, { key: "resource", label: "Resource" }, { key: "minutes_per_unit", label: "Minutes / unit", type: "number", min: 0 }].map((c) => c.key === "minutes_per_unit" ? c as Col : { ...c, type: undefined } as Col)} />
-          </Panel>
-        </TabsContent>
-      </Tabs>
+      <Panel className="mb-4">
+        <div className="flex flex-wrap gap-6 p-4 text-sm">
+          <span><b className="num">{products.data.length}</b> products</span><span><b className="num">{materials.data.length}</b> materials</span>
+          <span><b className="num">{bom.data.length}</b> BOM lines</span><span><b className="num">{resources.data.length}</b> resources</span>
+          <span>Constraint: <b>{constraint?.name ?? "none set"}</b></span>
+        </div>
+      </Panel>
+      {!canEdit && <p className="mb-4 text-sm text-muted-foreground">You have view-only access. Ask an admin or analyst to change master data.</p>}
+      {canEdit && <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <Action icon={<Package className="size-4 text-primary" />} title="Products" text="Wizard: details, pricing and direct costs, then time on the constraint.">
+          <FormDialog trigger={btn("Add product", true)} title="Add product" steps={["Details", "Pricing & direct costs", "Constraint time"]} schema={productSchema}
+            defaults={{ sku: "", name: "", category: "", price: 0, freight_per_unit: 0, commission_per_unit: 0, variable_labor: 0, resource_id: constraint?.id ?? "", minutes_per_unit: 0 }}
+            fields={[{ name: "sku", label: "SKU" }, { name: "name", label: "Name" }, { name: "category", label: "Category" },
+              { name: "price", label: "Selling price / unit", type: "number", step: 1 }, { name: "freight_per_unit", label: "Freight / unit", type: "number", step: 1, hint: "Totally variable cost" },
+              { name: "commission_per_unit", label: "Commission / unit", type: "number", step: 1, hint: "Totally variable cost" }, { name: "variable_labor", label: "Variable labor / unit", type: "number", step: 1, hint: "Deducted for contribution margin, not throughput" },
+              { name: "resource_id", label: "Resource", type: "select", options: rOpts, step: 2 }, { name: "minutes_per_unit", label: "Minutes per unit", type: "number", step: 2 }]}
+            onSubmit={async ({ resource_id, minutes_per_unit, ...p }) => {
+              const { data, error } = await supabase.from("products").insert({ ...p, category: p.category || null, company_id: cid }).select().single(); ok(error);
+              if (resource_id && data) ok((await supabase.from("product_resource_times").insert({ product_id: data.id, resource_id, minutes_per_unit, company_id: cid })).error);
+              inv(qk.products, qk.times);
+            }} />
+          <FormDialog trigger={<Button size="sm" variant="outline">Change price</Button>} title="Change price" schema={priceSchema} defaults={{ product_id: "", price: 0 }}
+            fields={[{ name: "product_id", label: "Product", type: "select", options: pOpts }, { name: "price", label: "New selling price / unit", type: "number" }]}
+            onSubmit={async ({ product_id, price }) => { ok((await supabase.from("products").update({ price }).eq("id", product_id)).error); inv(qk.products); }} />
+          {importBtn("products")}
+          <Button size="sm" variant="outline" onClick={() => exportCSV(products.data!.map(({ sku, name, category, price, freight_per_unit, commission_per_unit, variable_labor }) => ({ sku, name, category, price, freight_per_unit, commission_per_unit, variable_labor })), "products")}><Download className="size-4" />Export</Button>
+        </Action>
+        <Action icon={<Boxes className="size-4 text-primary" />} title="Materials" text="Add raw materials with unit cost and currency (converted through FX drivers).">
+          <FormDialog trigger={btn("Add material", true)} title="Add material" schema={materialSchema} defaults={{ code: "", name: "", unit: "kg", unit_cost: 0, currency: ws.company.currency }}
+            fields={[{ name: "code", label: "Code" }, { name: "name", label: "Name" }, { name: "unit", label: "Unit" }, { name: "unit_cost", label: "Unit cost", type: "number" }, { name: "currency", label: "Currency" }]}
+            onSubmit={async (v) => { ok((await supabase.from("materials").insert({ ...v, company_id: cid })).error); inv(qk.materials); }} />
+          {importBtn("materials")}
+        </Action>
+        <Action icon={<Layers className="size-4 text-primary" />} title="Bill of materials" text="Link a material to a product with the quantity used per unit.">
+          <FormDialog trigger={btn("Add BOM line", true)} title="Add BOM line" schema={bomSchema} defaults={{ product_id: "", material_id: "", qty_per_unit: 1 }}
+            fields={[{ name: "product_id", label: "Product", type: "select", options: pOpts }, { name: "material_id", label: "Material", type: "select", options: mOpts }, { name: "qty_per_unit", label: "Quantity per unit", type: "number" }]}
+            onSubmit={async (v) => { ok((await supabase.from("product_materials").upsert({ ...v, company_id: cid }, { onConflict: "product_id,material_id" })).error); inv(qk.bom); }} />
+        </Action>
+        <Action icon={<Clock className="size-4 text-primary" />} title="Constraint times" text="Set minutes per unit on any resource. The constraint's time drives Profit Velocity.">
+          <FormDialog trigger={btn("Set time", true)} title="Set time per unit" schema={timeSchema} defaults={{ product_id: "", resource_id: constraint?.id ?? "", minutes_per_unit: 0 }}
+            fields={[{ name: "product_id", label: "Product", type: "select", options: pOpts }, { name: "resource_id", label: "Resource", type: "select", options: rOpts }, { name: "minutes_per_unit", label: "Minutes per unit", type: "number" }]}
+            onSubmit={async (v) => { ok((await supabase.from("product_resource_times").upsert({ ...v, company_id: cid }, { onConflict: "product_id,resource_id" })).error); inv(qk.times); }} />
+        </Action>
+        <Action icon={<Factory className="size-4 text-primary" />} title="Resources" text="Production resources and their capacity per period. Keep exactly one constraint.">
+          <FormDialog trigger={btn("Add resource", true)} title="Add resource" schema={resourceSchema} defaults={{ name: "", capacity_hours: 400, is_constraint: false }}
+            fields={[{ name: "name", label: "Resource name" }, { name: "capacity_hours", label: "Capacity hours / period", type: "number" }, { name: "is_constraint", label: "This is the constraint (bottleneck)", type: "bool" }]}
+            onSubmit={async (v) => {
+              if (v.is_constraint) ok((await supabase.from("resources").update({ is_constraint: false }).eq("company_id", cid)).error);
+              ok((await supabase.from("resources").insert({ ...v, company_id: cid })).error); inv(qk.resources);
+            }} />
+        </Action>
+      </div>}
+      <p className="mt-4 text-xs text-muted-foreground">CSV columns — products: sku, name, category, price, freight_per_unit, commission_per_unit, variable_labor · materials: code, name, unit, unit_cost, currency. Matching SKUs/codes are updated.</p>
     </div>
   );
 }

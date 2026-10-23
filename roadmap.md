@@ -30,3 +30,4 @@
 - [ ] Rules 3–7 + Module A setup wizard (periods), B dated prices/costs, C production (machines, routings, actuals, load report)
 - [ ] Module D customers: sector/ID, multi-line invoices, max potential sales, top-10 reports, below-average PV, Pareto + bubble
 - [ ] Module E finance: volume projection methods, % of revenue opex, AR lag, inventory/prepaid/AP/other payables multiples, PP&E + other assets intensity, prior-year upload
+- [ ] Module 7 dashboard (see brief)

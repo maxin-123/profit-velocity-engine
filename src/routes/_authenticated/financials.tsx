@@ -13,12 +13,12 @@ import { exportCSV, exportXLSX } from "@/lib/export";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/financials")({
-  head: () => ({ meta: [{ title: "Financial Statements — AndaFlow" }, { name: "description", content: "Driver-based P&L, cash flow and balance sheet." }, { property: "og:title", content: "Financial Statements — AndaFlow" }, { property: "og:description", content: "Driver-based P&L, cash flow and balance sheet." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
+  head: () => ({ meta: [{ title: "Financial Statements — AndaFlow" }, { name: "description", content: "Driver-based P&L and invested capital." }, { property: "og:title", content: "Financial Statements — AndaFlow" }, { property: "og:description", content: "Driver-based P&L and invested capital." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
   component: Financials,
 });
 
-type St = "pnl" | "cashflow" | "balance";
-const ST_LABEL: Record<St, string> = { pnl: "P&L", cashflow: "Cash flow", balance: "Balance sheet" };
+type St = "pnl" | "invested";
+const ST_LABEL: Record<St, string> = { pnl: "P&L", invested: "Invested Capital" };
 
 function Financials() {
   const ws = useWorkspace();
@@ -38,14 +38,14 @@ function Financials() {
   const fy = ws.company.fiscal_year_start;
   const months = Array.from({ length: 12 }, (_, i) => periodLabel(i + 1, fy));
 
-  const rowsFor = (stt: St, src = s) => src[stt].map((l) => Object.fromEntries([["Line", l.label], ...l.values.map((v, i) => [months[i], Math.round(v)]), ["FY", Math.round(l.total)]]));
+  const rowsFor = (stt: St, src: { pnl: StatementLine[]; invested: StatementLine[] } = s) => src[stt].map((l) => Object.fromEntries([["Line", l.label], ...l.values.map((v, i) => [months[i], Math.round(v)]), ["FY", Math.round(l.total)]]));
 
   return (
     <div>
       <PageHeader title="Financial Statements" description={`Derived from "${ws.scenario?.name}" drivers — any driver change recalculates these.`}
         actions={<>
           <Button size="sm" variant="outline" onClick={() => exportCSV(rowsFor(st), `${ws.scenario?.name}-${st}`)}><Download className="size-4" />CSV</Button>
-          <Button size="sm" variant="outline" onClick={() => exportXLSX({ "P&L": rowsFor("pnl"), "Cash flow": rowsFor("cashflow"), "Balance sheet": rowsFor("balance") }, `${ws.scenario?.name}-statements`)}><Download className="size-4" />Excel</Button>
+          <Button size="sm" variant="outline" onClick={() => exportXLSX({ "P&L": rowsFor("pnl"), "Invested Capital": rowsFor("invested") }, `${ws.scenario?.name}-statements`)}><Download className="size-4" />Excel</Button>
         </>} />
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <Tabs value={st} onValueChange={(v) => setSt(v as St)}><TabsList>{(Object.keys(ST_LABEL) as St[]).map((k) => <TabsTrigger key={k} value={k}>{ST_LABEL[k]}</TabsTrigger>)}</TabsList></Tabs>
@@ -77,7 +77,7 @@ function Financials() {
             </Fragment>);
         })}</tbody>
       </GridTable>
-      <p className="mt-3 text-xs text-muted-foreground">Assumptions: D&A 8% of operating expense, tax 25%, DSO 45 days, DIO 30 days, DPO 35 days, capex {money(25000)}/month.</p>
+      <p className="mt-3 text-xs text-muted-foreground">{st === "invested" ? <>Invested capital = receivables + inventory − payables + net fixed assets, using the scenario's DSO {m.result.wc.dso} / DIO {m.result.wc.dio} / DPO {m.result.wc.dpo} days. ROIC (after 25% tax): <span className="font-semibold text-foreground">{(s.roic * 100).toFixed(1)}%</span> vs {(sc.roic * 100).toFixed(1)}% comparison. FY column shows year-end balance.</> : <>Assumptions: D&A 8% of operating expense, tax 25%.</>}</p>
     </div>
   );
 }

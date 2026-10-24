@@ -33,7 +33,10 @@ export function driverSeries(drivers: Driver[], category: string, key: string, H
   return Array.from({ length: H }, (_, t) => Number(rows.find((r) => r.period === t + 1)?.value ?? fixed?.value ?? fallback));
 }
 
-export function buildFinance(raw: FinanceRaw) {
+/** What-if adjustments (percent). Scenario-level `scenario_adj` drivers (price_pct, material_pct) are always applied. */
+export interface FinanceAdjust { pricePct?: number; materialPct?: number; volumePct?: number; volumeBy?: Record<string, number> }
+
+export function buildFinance(raw: FinanceRaw, adjust: FinanceAdjust = {}) {
   const hist = raw.periods.filter((p) => p.kind === "historic");
   const fc = raw.periods.filter((p) => p.kind === "forecast");
   const H = fc.length;
@@ -48,6 +51,7 @@ export function buildFinance(raw: FinanceRaw) {
   }
   const d = raw.drivers;
   const dist = Array.from({ length: 12 }, (_, m) => Number(d.find((x) => x.category === "distribution" && x.period === m + 1)?.value ?? 100 / 12));
+  const adjF = (key: string) => Number(d.find((x) => x.category === "scenario_adj" && x.key === key)?.value ?? 0);
   const years = Math.ceil(H / 12) || 1;
   const products = raw.products.map((p) => {
     const by = (cat: string) => d.filter((x) => x.category === cat && x.entity_id === p.id);
@@ -60,7 +64,10 @@ export function buildFinance(raw: FinanceRaw) {
     });
     const price = fc.map((x) => Number(raw.prices.find((r) => r.product_id === p.id && r.period_id === x.id)?.selling_price ?? p.price));
     const materialCost = fc.map((x) => Number(raw.costs.find((r) => r.product_id === p.id && r.period_id === x.id)?.material_cost ?? 0));
-    return { id: p.id, sku: p.sku, name: p.name, volume, price, materialCost, maxPotential: Number(p.max_potential_units) };
+    const vf = (1 + (adjust.volumePct ?? 0) / 100) * (1 + (adjust.volumeBy?.[p.id] ?? 0) / 100);
+    const pf = (1 + adjF("price_pct") / 100) * (1 + (adjust.pricePct ?? 0) / 100);
+    const mf = (1 + adjF("material_pct") / 100) * (1 + (adjust.materialPct ?? 0) / 100);
+    return { id: p.id, sku: p.sku, name: p.name, volume: volume.map((v) => v * vf), price: price.map((v) => v * pf), materialCost: materialCost.map((v) => v * mf), maxPotential: Number(p.max_potential_units) };
   });
   const s = (k: string, fb: number) => driverSeries(d, "opex_pct", k, H, fb);
   const ic = (k: string, fb: number) => driverSeries(d, "ic", k, H, fb);
@@ -77,7 +84,16 @@ export function buildFinance(raw: FinanceRaw) {
   return { ...result, products, forecast: fc, historic: hist, historicRevenue: priorRev, distribution: dist };
 }
 
-export function useFinance(scenarioId: string | undefined) {
+export type Finance = ReturnType<typeof buildFinance>;
+export const lineOf = (f: Finance, key: string) => [...f.pnl, ...f.invested, ...f.memo].find((l) => l.key === key)?.values ?? [];
+
+export async function loadFinanceMany(ids: string[]) {
+  const out: Record<string, Finance> = {};
+  await Promise.all(ids.map(async (id) => { out[id] = buildFinance(await loadFinanceRaw(id)); }));
+  return out;
+}
+
+export function useFinance(scenarioId: string | undefined, adjust?: FinanceAdjust) {
   const raw = useQuery({ queryKey: ["finance", scenarioId], enabled: !!scenarioId, queryFn: () => loadFinanceRaw(scenarioId!) });
-  return { ...raw, finance: raw.data ? buildFinance(raw.data) : null };
+  return { ...raw, finance: raw.data ? buildFinance(raw.data, adjust) : null };
 }

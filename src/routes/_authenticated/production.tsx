@@ -166,7 +166,7 @@ function AssignProducts({ disabled, M, machines, groups, products, routings, com
   };
   const cell = (mid: string, k: "seq" | "setup" | "cycle") => (
     <input aria-label={`${k} ${mid}`} type="number" min={0} className="w-16 rounded border bg-background px-1 py-0.5 text-right text-xs" value={grid[mid]?.[k] ?? ""}
-      onChange={(e) => setGrid({ ...grid, [mid]: { seq: "", setup: "", cycle: "", ...grid[mid], [k]: e.target.value } })} />);
+      onChange={(e) => setGrid({ ...grid, [mid]: { ...{ seq: "", setup: "", cycle: "" }, ...grid[mid], [k]: e.target.value } })} />);
   const used = Object.entries(grid).filter(([, v]) => v.seq !== "");
   const seqs = used.map(([, v]) => Number(v.seq));
   const invalid = !pid || !used.length || seqs.some((x) => !(x > 0) || !Number.isInteger(x)) || new Set(seqs).size !== seqs.length

@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import {
-  LayoutDashboard, GitBranch, Gauge, FileSpreadsheet, SlidersHorizontal, Boxes, BarChart3, Users, ScrollText, Settings, LogOut, Lock, Contact,
+  LayoutDashboard, GitBranch, Gauge, FileSpreadsheet, SlidersHorizontal, Boxes, BarChart3, Users, ScrollText, Settings, LogOut, Lock, Contact, Factory, Wrench,
 } from "lucide-react";
 import {
   Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupLabel, SidebarHeader, SidebarInset, SidebarMenu,
@@ -20,7 +20,9 @@ const NAV = [
   { to: "/profit-velocity", label: "Profit Velocity", icon: Gauge },
   { to: "/financials", label: "Financial Statements", icon: FileSpreadsheet },
   { to: "/drivers", label: "Drivers & Assumptions", icon: SlidersHorizontal },
+  { to: "/setup", label: "Project Setup", icon: Wrench },
   { to: "/products", label: "Products & Materials", icon: Boxes },
+  { to: "/production", label: "Production", icon: Factory },
   { to: "/customers", label: "Customers & Sales", icon: Contact },
   { to: "/charts", label: "Charts", icon: BarChart3 },
   { to: "/reports", label: "Reports & Analytics", icon: BarChart3 },

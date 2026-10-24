@@ -31,10 +31,11 @@ const METRICS: { key: string; label: string; get: (f: Finance) => number; fmt: (
 
 function Compare() {
   const ws = useWorkspace();
-  const [ids, setIds] = useState<string[]>(() => ws.scenarios.slice(0, 3).map((s) => s.id));
+  const [picked, setIds] = useState<string[] | null>(null);
+  const ids = picked ?? ws.scenarios.slice(0, 3).map((s) => s.id);
   const sel = ids.filter((i) => ws.scenarios.some((s) => s.id === i));
   const q = useQuery({ queryKey: ["compare-finance", sel], queryFn: () => loadFinanceMany(sel), enabled: sel.length > 0 });
-  const toggle = (id: string) => setIds((cur) => (cur.includes(id) ? cur.filter((x) => x !== id) : cur.length >= 4 ? cur : [...cur, id]));
+  const toggle = (id: string) => setIds((c) => { const cur = c ?? ids; return cur.includes(id) ? cur.filter((x) => x !== id) : cur.length >= 4 ? cur : [...cur, id]; });
   const [baseId, ...others] = sel;
   const name = (id: string) => ws.scenarios.find((s) => s.id === id)?.name ?? "";
 

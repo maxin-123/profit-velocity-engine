@@ -140,8 +140,20 @@ export function AppShell({ children }: { children: ReactNode }) {
             </DropdownMenu>
           </div>
         </header>
-        <main className="mx-auto grid w-full min-w-0 grid-cols-[minmax(0,1fr)] content-start max-w-[1600px] flex-1 p-4 md:p-6">{children}</main>
+        <main className="mx-auto grid w-full min-w-0 grid-cols-[minmax(0,1fr)] content-start max-w-[1600px] flex-1 p-4 md:p-6"><SetupPrompt />{children}</main>
       </SidebarInset>
     </SidebarProvider>
+  );
+}
+
+function SetupPrompt() {
+  const s = useQuery(settingsQ);
+  const path = useRouterState({ select: (r) => r.location.pathname });
+  if (s.isLoading || s.data?.setup_completed || path === "/setup") return null;
+  return (
+    <div className="mb-4 flex items-center gap-3 rounded-lg border border-primary/40 bg-accent px-4 py-3 text-sm">
+      <Wrench className="size-4 text-primary" />Finish the first-run Project Setup (review frequency, horizon and historic months) before entering data.
+      <Link to="/setup" className="ml-auto font-medium text-primary hover:underline">Open setup</Link>
+    </div>
   );
 }

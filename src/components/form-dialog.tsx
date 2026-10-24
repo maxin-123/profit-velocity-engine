@@ -20,8 +20,8 @@ export interface Field {
 }
 
 /** Popup form / multi-step wizard. Fields with `step` are grouped into wizard steps named by `steps`. */
-export function FormDialog<S extends z.ZodTypeAny>({ trigger, title, description, schema, fields, defaults, steps, onSubmit }: {
-  trigger: ReactNode; title: string; description?: string; schema: S; fields: Field[];
+export function FormDialog<S extends z.ZodTypeAny>({ trigger, title, description, schema, fields, defaults, steps, onSubmit, extra }: {
+  trigger: ReactNode; title: string; description?: string; schema: S; fields: Field[]; extra?: ReactNode;
   defaults: z.input<S>; steps?: string[]; onSubmit: (v: z.output<S>) => Promise<void>;
 }) {
   const [open, setOpen] = useState(false);
@@ -70,7 +70,9 @@ export function FormDialog<S extends z.ZodTypeAny>({ trigger, title, description
                 {err && <p className="text-xs text-destructive">{err}</p>}
               </div>);
           })}
+          {extra}
           <DialogFooter className="gap-2">
+            <Button type="button" variant="ghost" onClick={() => setOpen(false)}>Cancel</Button>
             {step > 0 && <Button type="button" variant="outline" onClick={() => setStep(step - 1)}>Back</Button>}
             <Button type="submit" disabled={form.formState.isSubmitting}>{last ? "Save" : "Next"}</Button>
           </DialogFooter>

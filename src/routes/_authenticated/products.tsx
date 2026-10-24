@@ -125,7 +125,7 @@ function Products() {
               if (v.family_id) { patch.family_id = v.family_id; patch.category = families.data!.find((f) => f.id === v.family_id)?.name ?? null; }
               if (v.max_potential_units != null && !Number.isNaN(v.max_potential_units)) patch.max_potential_units = v.max_potential_units;
               if (!Object.keys(patch).length) throw new Error("Nothing to change");
-              ok((await supabase.from("products").update(patch).eq("id", v.product_id)).error); inv(qk.products);
+              ok((await supabase.from("products").update(patch as never).eq("id", v.product_id)).error); inv(qk.products);
             }} />
           <FormDialog trigger={<Button size="sm" variant="outline">Add family</Button>} title="Add product family" schema={familySchema} defaults={{ name: "" }} fields={[{ name: "name", label: "Family name" }]}
             onSubmit={async (v) => { ok((await supabase.from("product_families").insert({ name: v.name, company_id: cid })).error); inv(pk.families); }} />

@@ -27,7 +27,10 @@ describe("profit velocity on the forecast model", () => {
   it("optimal mix fills capacity by PV rank", () => {
     const o = optimalMix(v, {}, 2);
     expect(o.plan[0]).toMatchObject({ id: "b", units: 40 }); // 4 hrs
-    expect(o.plan[1].units).toBeCloseTo(32); // 16 hrs left ÷ 0.5
+    expect(o.plan[1].units).toBe(20); // capped at forecast units
+    expect(o.unusedHours).toBeCloseTo(6);
+    const capped = optimalMix(v, { a: 50 }, 2); // max potential 50/month → demand 100
+    expect(capped.plan[1].units).toBeCloseTo(32); // 16 hrs left ÷ 0.5
   });
 });
 

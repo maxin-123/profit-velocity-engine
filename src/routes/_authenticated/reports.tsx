@@ -19,7 +19,7 @@ const tick = { fontSize: 11, fill: "var(--color-muted-foreground)" };
 const COLORS = ["var(--color-chart-1)", "var(--color-chart-2)", "var(--color-chart-3)", "var(--color-chart-4)"];
 
 /** Sums P&L lines over forecast months [from, to] (0-based, inclusive). Costs returned positive. */
-export function sliceTotals(f: Finance, from: number, to: number) {
+function sliceTotals(f: Finance, from: number, to: number) {
   const s = (k: string) => lineOf(f, k).slice(from, to + 1).reduce((a, v) => a + v, 0);
   return { revenue: s("revenue"), materials: -s("direct_cost"), throughput: s("throughput"), opex: -s("opex"), profit: s("operating_profit"), ic: f.invested.find((l) => l.key === "ic")?.values[to] ?? 0 };
 }

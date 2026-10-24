@@ -1,0 +1,1 @@
+revoke execute on function public.guard_history() from public, anon, authenticated;

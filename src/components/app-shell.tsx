@@ -21,6 +21,7 @@ const NAV = [
   { to: "/scenarios", label: "Scenarios", icon: GitBranch },
   { to: "/profit-velocity", label: "Profit Velocity", icon: Gauge },
   { to: "/financials", label: "Financial Statements", icon: FileSpreadsheet },
+  { to: "/finance-drivers", label: "Finance Drivers", icon: SlidersHorizontal },
   { to: "/drivers", label: "Drivers & Assumptions", icon: SlidersHorizontal },
   { to: "/setup", label: "Project Setup", icon: Wrench },
   { to: "/products", label: "Products & Materials", icon: Boxes },

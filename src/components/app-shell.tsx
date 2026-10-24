@@ -1,8 +1,10 @@
 import type { ReactNode } from "react";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
+import { settingsQ } from "@/lib/project";
 import {
-  LayoutDashboard, GitBranch, Gauge, FileSpreadsheet, SlidersHorizontal, Boxes, BarChart3, Users, ScrollText, Settings, LogOut, Lock, Contact, Factory, Wrench,
+  LayoutDashboard, GitBranch, Gauge, FileSpreadsheet, SlidersHorizontal, Boxes, BarChart3, Users, ScrollText, Settings, LogOut, Lock, Contact, Factory, Wrench, Moon, Sun,
 } from "lucide-react";
 import {
   Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupLabel, SidebarHeader, SidebarInset, SidebarMenu,
@@ -108,6 +110,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <SidebarTrigger aria-label="Toggle navigation" />
           <div className="hidden truncate text-sm font-semibold sm:block">{ws.company.name}</div>
           <div className="ml-auto flex items-center gap-2">
+            <ThemeToggle />
             <label htmlFor="scenario-select" className="sr-only">Scenario</label>
             <Select value={ws.scenarioId} onValueChange={ws.setScenarioId}>
               <SelectTrigger id="scenario-select" className="h-8 w-[200px] text-xs sm:w-[260px]" aria-label="Active scenario">
@@ -155,5 +158,16 @@ function SetupPrompt() {
       <Wrench className="size-4 text-primary" />Finish the first-run Project Setup (review frequency, horizon and historic months) before entering data.
       <Link to="/setup" className="ml-auto font-medium text-primary hover:underline">Open setup</Link>
     </div>
+  );
+}
+
+function ThemeToggle() {
+  const [dark, setDark] = useState(false);
+  useEffect(() => { const d = localStorage.getItem("theme") === "dark"; setDark(d); document.documentElement.classList.toggle("dark", d); }, []);
+  const flip = () => { const d = !dark; setDark(d); document.documentElement.classList.toggle("dark", d); localStorage.setItem("theme", d ? "dark" : "light"); };
+  return (
+    <button aria-label={dark ? "Switch to light mode" : "Switch to dark mode"} onClick={flip} className="grid size-8 place-items-center rounded-md border hover:bg-accent">
+      {dark ? <Sun className="size-4" /> : <Moon className="size-4" />}
+    </button>
   );
 }

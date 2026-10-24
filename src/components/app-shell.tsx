@@ -1,8 +1,10 @@
 import type { ReactNode } from "react";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
+import { settingsQ } from "@/lib/project";
 import {
-  LayoutDashboard, GitBranch, Gauge, FileSpreadsheet, SlidersHorizontal, Boxes, BarChart3, Users, ScrollText, Settings, LogOut, Lock, Contact,
+  LayoutDashboard, GitBranch, Gauge, FileSpreadsheet, SlidersHorizontal, Boxes, BarChart3, Users, ScrollText, Settings, LogOut, Lock, Contact, Factory, Wrench, Moon, Sun,
 } from "lucide-react";
 import {
   Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupLabel, SidebarHeader, SidebarInset, SidebarMenu,
@@ -20,7 +22,9 @@ const NAV = [
   { to: "/profit-velocity", label: "Profit Velocity", icon: Gauge },
   { to: "/financials", label: "Financial Statements", icon: FileSpreadsheet },
   { to: "/drivers", label: "Drivers & Assumptions", icon: SlidersHorizontal },
+  { to: "/setup", label: "Project Setup", icon: Wrench },
   { to: "/products", label: "Products & Materials", icon: Boxes },
+  { to: "/production", label: "Production", icon: Factory },
   { to: "/customers", label: "Customers & Sales", icon: Contact },
   { to: "/charts", label: "Charts", icon: BarChart3 },
   { to: "/reports", label: "Reports & Analytics", icon: BarChart3 },
@@ -106,6 +110,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <SidebarTrigger aria-label="Toggle navigation" />
           <div className="hidden truncate text-sm font-semibold sm:block">{ws.company.name}</div>
           <div className="ml-auto flex items-center gap-2">
+            <ThemeToggle />
             <label htmlFor="scenario-select" className="sr-only">Scenario</label>
             <Select value={ws.scenarioId} onValueChange={ws.setScenarioId}>
               <SelectTrigger id="scenario-select" className="h-8 w-[200px] text-xs sm:w-[260px]" aria-label="Active scenario">
@@ -138,8 +143,31 @@ export function AppShell({ children }: { children: ReactNode }) {
             </DropdownMenu>
           </div>
         </header>
-        <main className="mx-auto grid w-full min-w-0 grid-cols-[minmax(0,1fr)] content-start max-w-[1600px] flex-1 p-4 md:p-6">{children}</main>
+        <main className="mx-auto grid w-full min-w-0 grid-cols-[minmax(0,1fr)] content-start max-w-[1600px] flex-1 p-4 md:p-6"><SetupPrompt />{children}</main>
       </SidebarInset>
     </SidebarProvider>
+  );
+}
+
+function SetupPrompt() {
+  const s = useQuery(settingsQ);
+  const path = useRouterState({ select: (r) => r.location.pathname });
+  if (s.isLoading || s.data?.setup_completed || path === "/setup") return null;
+  return (
+    <div className="mb-4 flex items-center gap-3 rounded-lg border border-primary/40 bg-accent px-4 py-3 text-sm">
+      <Wrench className="size-4 text-primary" />Finish the first-run Project Setup (review frequency, horizon and historic months) before entering data.
+      <Link to="/setup" className="ml-auto font-medium text-primary hover:underline">Open setup</Link>
+    </div>
+  );
+}
+
+function ThemeToggle() {
+  const [dark, setDark] = useState(false);
+  useEffect(() => { const d = localStorage.getItem("theme") === "dark"; setDark(d); document.documentElement.classList.toggle("dark", d); }, []);
+  const flip = () => { const d = !dark; setDark(d); document.documentElement.classList.toggle("dark", d); localStorage.setItem("theme", d ? "dark" : "light"); };
+  return (
+    <button aria-label={dark ? "Switch to light mode" : "Switch to dark mode"} onClick={flip} className="grid size-8 place-items-center rounded-md border hover:bg-accent">
+      {dark ? <Sun className="size-4" /> : <Moon className="size-4" />}
+    </button>
   );
 }

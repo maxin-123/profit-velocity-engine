@@ -57,3 +57,21 @@ export function parseCSV(text: string): Record<string, string>[] {
   if (!h) return [];
   return rest.map((r) => Object.fromEntries(h.map((k, i) => [k.trim(), (r[i] ?? "").trim()])));
 }
+
+/** Exports one or more titled tables to a landscape PDF. */
+export async function exportPDF(title: string, tables: { heading?: string; rows: Row[] }[], filename: string) {
+  const { jsPDF } = await import("jspdf");
+  const autoTable = (await import("jspdf-autotable")).default;
+  const doc = new jsPDF({ orientation: "landscape" });
+  doc.setFontSize(14); doc.text(title, 14, 16);
+  let y = 22;
+  for (const t of tables) {
+    if (!t.rows.length) continue;
+    if (t.heading) { doc.setFontSize(11); doc.text(t.heading, 14, y + 4); y += 6; }
+    const head = [Object.keys(t.rows[0])];
+    const body = t.rows.map((r) => head[0].map((h) => (r[h] == null ? "" : String(r[h]))));
+    autoTable(doc, { head, body, startY: y, styles: { fontSize: 8 }, headStyles: { fillColor: [15, 118, 110] } });
+    y = ((doc as unknown as { lastAutoTable?: { finalY: number } }).lastAutoTable?.finalY ?? y) + 8;
+  }
+  doc.save(filename.endsWith(".pdf") ? filename : `${filename}.pdf`);
+}

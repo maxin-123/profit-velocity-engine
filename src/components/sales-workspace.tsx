@@ -21,7 +21,7 @@ const invoicesQ = { queryKey: ["invoice_lines"], queryFn: async () => { const { 
 
 type Report = "all" | "throughput" | "constraint" | "customers" | "sales";
 const REPORTS: Record<Report, string> = { all: "All sales charts", throughput: "Products — total throughput", constraint: "Products — constraint time consumed", customers: "Customers — total purchases", sales: "Sales detail report (products, customers, invoices)" };
-const customerSchema = z.object({ name: z.string().trim().min(1, "Required").max(120), city: z.string().max(80).optional(), country: z.string().max(80).optional() });
+const customerSchema = z.object({ customer_code: z.string().trim().min(1, "Required").max(30), name: z.string().trim().min(1, "Required").max(120), sector: z.string().max(60).optional(), city: z.string().max(80).optional(), country: z.string().max(80).optional() });
 
 const COLS = ["invoice_no", "date", "customer", "city", "country", "sku", "quantity", "unit_price"];
 
@@ -118,9 +118,9 @@ export function SalesWorkspace({ charts = false }: { charts?: boolean }) {
     <div className="space-y-4">
       <PageHeader title={charts ? "Charts" : "Customers & Sales"}
         actions={<>
-          {canEdit && !charts && <FormDialog trigger={<Button size="sm" variant="outline"><Plus className="size-4" />Add customer</Button>} title="Add customer" schema={customerSchema} defaults={{ name: "", city: "", country: "" }}
-            fields={[{ name: "name", label: "Customer name" }, { name: "city", label: "City" }, { name: "country", label: "Country" }]}
-            onSubmit={async (v) => { const { error } = await supabase.from("customers").insert({ name: v.name, city: v.city || null, country: v.country || null, company_id: ws.company.id }); if (error) throw new Error(error.message.includes("duplicate") ? "Customer already exists" : error.message); qc.invalidateQueries({ queryKey: ["customers"] }); }} />}
+          {canEdit && !charts && <FormDialog trigger={<Button size="sm" variant="outline"><Plus className="size-4" />Add customer</Button>} title="Add customer" schema={customerSchema} defaults={{ customer_code: "", name: "", sector: "", city: "", country: "" }}
+            fields={[{ name: "customer_code", label: "Customer ID" }, { name: "name", label: "Customer name" }, { name: "sector", label: "Sector" }, { name: "city", label: "City" }, { name: "country", label: "Country" }]}
+            onSubmit={async (v) => { const { error } = await supabase.from("customers").insert({ customer_code: v.customer_code, sector: v.sector || null, name: v.name, city: v.city || null, country: v.country || null, company_id: ws.company.id }); if (error) throw new Error(error.message.includes("duplicate") ? "Customer already exists" : error.message); qc.invalidateQueries({ queryKey: ["customers"] }); }} />}
           {!charts && <Button size="sm" variant="outline" onClick={downloadTemplate}><Download className="size-4" />Template</Button>}
           {canEdit && !charts && <><input ref={fileRef} type="file" accept=".csv,.xlsx,.xls" className="hidden" onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} />
             <Button size="sm" disabled={busy} onClick={() => fileRef.current?.click()}><Upload className="size-4" />{busy ? "Importing…" : "Upload invoices"}</Button></>}
